@@ -17,11 +17,11 @@ tài liệu OpenAPI ở `/v3/api-docs` và Swagger UI ở `/swagger-ui.html` c�
 ## 2. Lệnh thường dùng
 
 ```bash
-pnpm dev            # chạy dev server ở http://localhost:5173
-pnpm lint           # ESLint
-pnpm format         # Prettier (CI chạy pnpm format:check)
-pnpm test           # Vitest, chạy một lần
-pnpm build          # kiểm tra kiểu (tsc -b) rồi build
+npm run dev         # chạy dev server ở http://localhost:5173
+npm run lint        # ESLint
+npm run format      # Prettier (CI chạy npm run format:check)
+npm test            # Vitest, chạy một lần
+npm run build       # kiểm tra kiểu (tsc -b) rồi build
 ```
 
 ## 3. Cấu trúc mỗi tính năng
@@ -61,7 +61,7 @@ Code dùng chung: `components/ui` (shadcn), `components/common` (LoadingState, E
 - Tiền hiển thị bằng `formatVND`; ngày giờ bằng `formatDateTime` (dayjs, múi giờ Asia/Ho_Chi_Minh), cả hai ở `lib/format.ts`.
 - Không tự tính tổng tiền để gửi lên backend; backend là nơi tính.
 - Danh sách **luôn phân trang theo API** (`page`, `size`, tối đa 100), không tải hết rồi lọc ở trình duyệt.
-- Component giao diện cơ bản lấy từ shadcn (`pnpm dlx shadcn@latest add <ten>`), không tự viết lại.
+- Component giao diện cơ bản lấy từ shadcn (`npx shadcn@latest add <ten>`), không tự viết lại.
 
 ## 7. Test
 
@@ -80,5 +80,5 @@ Code dùng chung: `components/ui` (shadcn), `components/common` (LoadingState, E
 1. Đọc file này và các file liên quan trước khi sửa.
 2. Chỉ làm đúng phạm vi task. Thấy vấn đề ngoài phạm vi thì ghi lại, không tự sửa.
 3. Không thêm thư viện mới nếu chưa nêu lý do.
-4. Chạy `pnpm lint && pnpm test && pnpm build` trước khi báo xong, sửa đến khi xanh.
+4. Chạy `npm run lint && npm test && npm run build` trước khi báo xong, sửa đến khi xanh.
 5. Kết thúc bằng tóm tắt: đã làm gì, đã chạy lệnh gì, còn gì chưa làm hoặc cần người quyết định.

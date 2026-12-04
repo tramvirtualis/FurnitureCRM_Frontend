@@ -7,7 +7,7 @@ Backend: [FurnitureCRM_Backend](https://github.com/tramvirtualis/FurnitureCRM_Ba
 
 ## Stack
 
-- React 19, TypeScript (strict), Vite, pnpm
+- React 19, TypeScript (strict), Vite, npm
 - React Router, TanStack Query, axios, Zustand
 - react-hook-form + zod
 - Tailwind CSS 4, shadcn/ui, Recharts, dayjs
@@ -20,11 +20,11 @@ Backend: [FurnitureCRM_Backend](https://github.com/tramvirtualis/FurnitureCRM_Ba
 
 ```bash
 cp .env.example .env      # sửa VITE_API_URL nếu backend chạy cổng khác
-pnpm install
-pnpm dev                  # http://localhost:5173
+npm install
+npm run dev              # http://localhost:5173
 ```
 
-Các lệnh khác: `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm format`.
+Các lệnh khác: `npm run lint`, `npm test`, `npm run build`, `npm run format`.
 
 ## Demo
 
