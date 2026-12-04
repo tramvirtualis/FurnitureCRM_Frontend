@@ -1,1 +1,35 @@
-# FurnitureCRM_Frontend
+# Furniture CRM · Frontend
+
+Giao diện web cho nhân viên của CRM công ty nội thất: bán lẻ sản phẩm và làm nội thất trọn gói theo dự án.
+Dùng cho các vai trò quản trị, quản lý, kinh doanh và thiết kế; dữ liệu lấy từ backend REST `/api/v1`.
+
+Backend: [FurnitureCRM_Backend](https://github.com/tramvirtualis/FurnitureCRM_Backend)
+
+## Stack
+
+- React 19, TypeScript (strict), Vite, pnpm
+- React Router, TanStack Query, axios, Zustand
+- react-hook-form + zod
+- Tailwind CSS 4, shadcn/ui, Recharts, dayjs
+- ESLint, Prettier, Vitest + Testing Library
+
+## Chạy local
+
+1. Chạy backend trước (xem README của repo backend), API mặc định ở `http://localhost:8080/api/v1`.
+2. Cài và chạy frontend:
+
+```bash
+cp .env.example .env      # sửa VITE_API_URL nếu backend chạy cổng khác
+pnpm install
+pnpm dev                  # http://localhost:5173
+```
+
+Các lệnh khác: `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm format`.
+
+## Demo
+
+_Chưa có._
+
+## Ảnh màn hình
+
+_Chưa có._

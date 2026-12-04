@@ -1,0 +1,30 @@
+import { formatDateTime, formatVND } from '@/lib/format'
+
+// Intl dùng khoảng trắng không ngắt (U+00A0) trước ₫; chuẩn hóa để so sánh dễ đọc
+const normalize = (s: string) => s.replace(/\s/g, ' ')
+
+describe('formatVND', () => {
+  it('định dạng số nguyên theo kiểu Việt Nam', () => {
+    expect(normalize(formatVND(15_000_000))).toBe('15.000.000 ₫')
+  })
+
+  it('nhận chuỗi số từ backend (BigDecimal)', () => {
+    expect(normalize(formatVND('2500000'))).toBe('2.500.000 ₫')
+  })
+
+  it('hiển thị 0 đồng', () => {
+    expect(normalize(formatVND(0))).toBe('0 ₫')
+  })
+
+  it('trả chuỗi rỗng khi không có giá trị hoặc không phải số', () => {
+    expect(formatVND(null)).toBe('')
+    expect(formatVND(undefined)).toBe('')
+    expect(formatVND('abc')).toBe('')
+  })
+})
+
+describe('formatDateTime', () => {
+  it('đổi giờ UTC sang giờ Việt Nam', () => {
+    expect(formatDateTime('2026-01-15T03:30:00Z')).toBe('15/01/2026 10:30')
+  })
+})
