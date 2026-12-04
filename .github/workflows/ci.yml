@@ -16,18 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Phiên bản pnpm lấy từ trường packageManager trong package.json
-      - uses: pnpm/action-setup@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
+          cache: npm
 
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm test
-      - run: pnpm build
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
         env:
           VITE_API_URL: http://localhost:8080/api/v1

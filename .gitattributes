@@ -1,0 +1,6 @@
+# Luôn dùng LF trong thư mục làm việc (khớp .editorconfig và Prettier), kể cả khi máy bật core.autocrlf
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
