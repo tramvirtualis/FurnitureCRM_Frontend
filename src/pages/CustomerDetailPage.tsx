@@ -1,0 +1,168 @@
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import ConfirmDialog from '@/components/common/ConfirmDialog'
+import EmptyState from '@/components/common/EmptyState'
+import ErrorState from '@/components/common/ErrorState'
+import LoadingState from '@/components/common/LoadingState'
+import PageHeader from '@/components/common/PageHeader'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useCurrentUser } from '@/features/auth'
+import {
+  canDeleteCustomer,
+  CustomerFormDialog,
+  CustomerStatusBadge,
+  SOURCE_LABELS,
+  STATUS_LABELS,
+  useCustomer,
+  useDeleteCustomer,
+} from '@/features/customers'
+import { getProblemDetail } from '@/lib/apiClient'
+import { formatDateTime } from '@/lib/format'
+
+const backLink = (
+  <Link to="/customers" className="inline-flex items-center gap-1 hover:underline">
+    <ArrowLeft className="size-3.5" />
+    Khách hàng
+  </Link>
+)
+
+export default function CustomerDetailPage() {
+  const navigate = useNavigate()
+  const customerId = Number(useParams().id)
+  const validId = Number.isInteger(customerId) && customerId > 0
+
+  const { data: customer, isPending, isError, error, refetch } = useCustomer(customerId, validId)
+  const { data: currentUser } = useCurrentUser()
+  const deleteMutation = useDeleteCustomer()
+  const [editing, setEditing] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+
+  if (!validId || getProblemDetail(error)?.status === 404) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader breadcrumb={backLink} title="Không tìm thấy khách hàng" />
+        <EmptyState
+          title="Khách hàng không tồn tại, đã bị xóa hoặc bạn không có quyền xem."
+          action={
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/customers">Về danh sách khách hàng</Link>
+            </Button>
+          }
+        />
+      </div>
+    )
+  }
+  if (isPending) return <LoadingState label="Đang tải thông tin khách hàng..." />
+  if (isError) {
+    return (
+      <ErrorState message="Không tải được thông tin khách hàng." onRetry={() => void refetch()} />
+    )
+  }
+
+  const deleteCustomer = () =>
+    deleteMutation.mutate(customer.id, {
+      onSuccess: () => navigate('/customers', { replace: true }),
+      onSettled: () => setConfirmingDelete(false),
+    })
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        breadcrumb={backLink}
+        title={
+          <>
+            {customer.fullName}
+            <CustomerStatusBadge status={customer.status} />
+          </>
+        }
+        description={customer.phone}
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              <Pencil />
+              Sửa
+            </Button>
+            {canDeleteCustomer(currentUser?.role) && (
+              <Button variant="outline" onClick={() => setConfirmingDelete(true)}>
+                <Trash2 />
+                Xóa
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      {deleteMutation.isError && (
+        <p role="alert" className="text-destructive text-sm">
+          {getProblemDetail(deleteMutation.error)?.detail ?? 'Không xóa được khách hàng.'}
+        </p>
+      )}
+
+      <Tabs defaultValue="info">
+        <TabsList>
+          <TabsTrigger value="info">Thông tin</TabsTrigger>
+          <TabsTrigger value="projects">Dự án</TabsTrigger>
+          <TabsTrigger value="activities">Hoạt động</TabsTrigger>
+        </TabsList>
+        <TabsContent value="info">
+          <Card>
+            <CardContent>
+              <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                <InfoItem label="Số điện thoại">{customer.phone}</InfoItem>
+                <InfoItem label="Email">{customer.email}</InfoItem>
+                <InfoItem label="Địa chỉ">{customer.address}</InfoItem>
+                <InfoItem label="Nguồn">{SOURCE_LABELS[customer.source]}</InfoItem>
+                <InfoItem label="Trạng thái">{STATUS_LABELS[customer.status]}</InfoItem>
+                <InfoItem label="Phụ trách">{customer.ownerName ?? 'Chưa chia'}</InfoItem>
+                <InfoItem label="Ngày tạo">{formatDateTime(customer.createdAt)}</InfoItem>
+                <InfoItem label="Cập nhật lần cuối">{formatDateTime(customer.updatedAt)}</InfoItem>
+              </dl>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="projects">
+          <Card>
+            <CardContent>
+              <EmptyState title="Dự án của khách sẽ hiện ở đây" description="Sắp có." />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="activities">
+          <Card>
+            <CardContent>
+              <EmptyState
+                title="Lịch sử chăm sóc khách sẽ hiện ở đây"
+                description="Cuộc gọi, tin nhắn, lịch hẹn. Sắp có."
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      <CustomerFormDialog open={editing} onOpenChange={setEditing} customer={customer} />
+      <ConfirmDialog
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        title={`Xóa khách hàng ${customer.fullName}?`}
+        description="Khách sẽ không còn hiện trong danh sách. Số điện thoại có thể dùng lại cho khách mới."
+        confirmLabel="Xóa khách hàng"
+        onConfirm={deleteCustomer}
+        pending={deleteMutation.isPending}
+      />
+    </div>
+  )
+}
+
+function InfoItem({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-muted-foreground text-sm">{label}</dt>
+      <dd className="mt-0.5">
+        {children || <span className="text-muted-foreground">Chưa có</span>}
+      </dd>
+    </div>
+  )
+}

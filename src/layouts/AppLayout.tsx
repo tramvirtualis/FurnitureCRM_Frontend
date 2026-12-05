@@ -15,7 +15,7 @@ const ROLE_LABELS: Record<Role, string> = {
 // Mục chưa có `to` là tính năng chưa làm, hiện mờ để thấy trước bố cục
 const NAV_ITEMS: NavItem[] = [
   { label: 'Tổng quan', to: '/' },
-  { label: 'Khách hàng' },
+  { label: 'Khách hàng', to: '/customers' },
   { label: 'Dự án' },
   { label: 'Báo giá' },
   { label: 'Đơn hàng' },
@@ -36,7 +36,7 @@ export default function AppLayout() {
               <NavLink
                 key={item.label}
                 to={item.to}
-                end
+                end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
                     'hover:bg-muted rounded-md px-3 py-2 text-sm transition-colors',
