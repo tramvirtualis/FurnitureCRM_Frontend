@@ -15,11 +15,12 @@ Backend: [FurnitureCRM_Backend](https://github.com/tramvirtualis/FurnitureCRM_Ba
 
 ## Chạy local
 
-1. Chạy backend trước (xem README của repo backend), API mặc định ở `http://localhost:8080/api/v1`.
+1. Chạy backend trước (xem README của repo backend), mặc định ở `http://localhost:8080`.
+   Để trống `VITE_API_URL` thì dev server tự chuyển `/api` sang backend (đổi đích bằng `VITE_PROXY_TARGET`).
 2. Cài và chạy frontend:
 
 ```bash
-cp .env.example .env      # sửa VITE_API_URL nếu backend chạy cổng khác
+cp .env.example .env      # để trống VITE_API_URL khi chạy local
 npm install
 npm run dev              # http://localhost:5173
 ```

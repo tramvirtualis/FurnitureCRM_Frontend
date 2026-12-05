@@ -1,31 +1,59 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { AxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { loginSchema, useLogin, type LoginForm } from '@/features/auth'
+import { getProblemDetail } from '@/lib/apiClient'
+import type { ProblemDetail } from '@/types/api'
 
-const loginSchema = z.object({
-  email: z.email('Email không hợp lệ'),
-  password: z.string().min(1, 'Vui lòng nhập mật khẩu'),
-})
+// Thông báo theo mã lỗi backend trả về
+const ERROR_MESSAGES: Record<string, string> = {
+  INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
+  ACCOUNT_DISABLED: 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
+}
 
-type LoginForm = z.infer<typeof loginSchema>
+function loginErrorMessage(error: unknown, problem: ProblemDetail | null): string {
+  if (problem)
+    return ERROR_MESSAGES[problem.code] ?? problem.detail ?? 'Đăng nhập không thành công.'
+  // Có phản hồi nhưng không phải dạng lỗi của backend CRM: thường do VITE_API_URL trỏ nhầm máy chủ
+  if (error instanceof AxiosError && error.response) {
+    return `Máy chủ trả lỗi không đúng định dạng (HTTP ${error.response.status}). Kiểm tra VITE_API_URL.`
+  }
+  return 'Không kết nối được máy chủ. Vui lòng thử lại sau.'
+}
+
+const FORM_FIELDS = ['email', 'password'] as const
+const isFormField = (field: string): field is (typeof FORM_FIELDS)[number] =>
+  (FORM_FIELDS as readonly string[]).includes(field)
 
 export default function LoginPage() {
-  const [notice, setNotice] = useState<string | null>(null)
+  const loginMutation = useLogin()
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   })
 
-  // Backend chưa có API đăng nhập (JWT); bước sau nối vào authStore
-  const onSubmit = () => setNotice('Chức năng đăng nhập sẽ được nối với backend ở bước sau.')
+  // Đăng nhập thành công thì GuestOnly tự chuyển trang, ở đây chỉ cần xử lý lỗi
+  const onSubmit = (values: LoginForm) =>
+    loginMutation.mutate(values, {
+      onError: (error) => {
+        const problem = getProblemDetail(error)
+        if (problem?.code === 'VALIDATION_FAILED') {
+          problem.errors?.forEach(({ field, message }) => {
+            if (isFormField(field)) setError(field, { message })
+          })
+          return
+        }
+        setError('root', { message: loginErrorMessage(error, problem) })
+      },
+    })
 
   return (
     <Card>
@@ -39,7 +67,13 @@ export default function LoginPage() {
             <label htmlFor="email" className="text-sm font-medium">
               Email
             </label>
-            <Input id="email" type="email" autoComplete="email" {...register('email')} />
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              aria-invalid={!!errors.email}
+              {...register('email')}
+            />
             {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
           </div>
           <div className="flex flex-col gap-1.5">
@@ -50,14 +84,21 @@ export default function LoginPage() {
               id="password"
               type="password"
               autoComplete="current-password"
+              aria-invalid={!!errors.password}
               {...register('password')}
             />
             {errors.password && (
               <p className="text-destructive text-sm">{errors.password.message}</p>
             )}
           </div>
-          <Button type="submit">Đăng nhập</Button>
-          {notice && <p className="text-muted-foreground text-sm">{notice}</p>}
+          {errors.root && (
+            <p role="alert" className="text-destructive text-sm">
+              {errors.root.message}
+            </p>
+          )}
+          <Button type="submit" disabled={loginMutation.isPending}>
+            {loginMutation.isPending ? 'Đang đăng nhập...' : 'Đăng nhập'}
+          </Button>
         </form>
       </CardContent>
     </Card>

@@ -1,9 +1,16 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { useCurrentUser, useLogout, type Role } from '@/features/auth'
 import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/stores/authStore'
 
 type NavItem = { label: string; to?: string }
+
+const ROLE_LABELS: Record<Role, string> = {
+  ADMIN: 'Quản trị viên',
+  MANAGER: 'Trưởng phòng',
+  SALE: 'Kinh doanh',
+  DESIGNER: 'Thiết kế',
+}
 
 // Mục chưa có `to` là tính năng chưa làm, hiện mờ để thấy trước bố cục
 const NAV_ITEMS: NavItem[] = [
@@ -16,14 +23,8 @@ const NAV_ITEMS: NavItem[] = [
 ]
 
 export default function AppLayout() {
-  const user = useAuthStore((s) => s.user)
-  const clearSession = useAuthStore((s) => s.clearSession)
-  const navigate = useNavigate()
-
-  const logout = () => {
-    clearSession()
-    navigate('/login')
-  }
+  const { data: user } = useCurrentUser()
+  const logout = useLogout()
 
   return (
     <div className="bg-muted/30 flex min-h-screen">
@@ -62,8 +63,20 @@ export default function AppLayout() {
         <header className="bg-background flex h-14 items-center justify-between border-b px-4 md:px-6">
           <span className="font-semibold md:hidden">Furniture CRM</span>
           <div className="ml-auto flex items-center gap-3 text-sm">
-            <span className="text-muted-foreground">{user?.fullName ?? 'Chưa đăng nhập'}</span>
-            <Button variant="outline" size="sm" onClick={logout}>
+            {user && (
+              <span className="text-right leading-tight">
+                <span className="block font-medium">{user.fullName}</span>
+                <span className="text-muted-foreground block text-xs">
+                  {ROLE_LABELS[user.role]}
+                </span>
+              </span>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => logout.mutate()}
+              disabled={logout.isPending}
+            >
               Đăng xuất
             </Button>
           </div>
