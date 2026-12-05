@@ -11,7 +11,7 @@ Giao diện web cho nhân viên của một CRM công ty nội thất có 2 mả
 - **Dự án trọn gói**: khảo sát → thiết kế → báo giá → hợp đồng → sản xuất → lắp đặt → bàn giao.
 
 Người dùng có 4 vai trò: ADMIN, MANAGER, SALE, DESIGNER.
-Backend Spring Boot ở repo riêng `furniture-crm-backend`; API ở `VITE_API_URL` (local `http://localhost:8080/api/v1`),
+Backend Spring Boot ở repo riêng `furniture-crm-backend`; API ở `VITE_API_URL`; để trống khi chạy local thì gọi `/api/v1` qua proxy của Vite tới `http://localhost:8080`,
 tài liệu OpenAPI ở `/v3/api-docs` và Swagger UI ở `/swagger-ui.html` của backend.
 
 ## 2. Lệnh thường dùng

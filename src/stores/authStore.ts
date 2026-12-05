@@ -1,12 +1,11 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { AuthUser } from '@/types/auth'
 
-// Phiên đăng nhập. Chưa nối API: bước làm auth sẽ gọi setSession sau khi đăng nhập thành công
+// Phiên đăng nhập: chỉ giữ token. Thông tin người dùng là dữ liệu server, lấy bằng useCurrentUser (TanStack Query)
 interface AuthState {
   accessToken: string | null
-  user: AuthUser | null
-  setSession: (accessToken: string, user: AuthUser) => void
+  refreshToken: string | null
+  setTokens: (accessToken: string, refreshToken: string) => void
   clearSession: () => void
 }
 
@@ -14,9 +13,9 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       accessToken: null,
-      user: null,
-      setSession: (accessToken, user) => set({ accessToken, user }),
-      clearSession: () => set({ accessToken: null, user: null }),
+      refreshToken: null,
+      setTokens: (accessToken, refreshToken) => set({ accessToken, refreshToken }),
+      clearSession: () => set({ accessToken: null, refreshToken: null }),
     }),
     { name: 'furniture-crm-auth' },
   ),

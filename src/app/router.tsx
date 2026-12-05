@@ -1,20 +1,31 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
+import { GuestOnly, RequireAuth } from '@/features/auth'
 import AppLayout from '@/layouts/AppLayout'
 import AuthLayout from '@/layouts/AuthLayout'
 import DashboardPage from '@/pages/DashboardPage'
 import LoginPage from '@/pages/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 
-// Chưa chặn trang theo đăng nhập: sẽ thêm khi nối API auth của backend
-export const router = createBrowserRouter([
+// Tách riêng mảng route để test dựng lại bằng createMemoryRouter
+export const routes: RouteObject[] = [
   {
-    element: <AuthLayout />,
+    element: (
+      <GuestOnly>
+        <AuthLayout />
+      </GuestOnly>
+    ),
     children: [{ path: '/login', element: <LoginPage /> }],
   },
   {
     path: '/',
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [{ index: true, element: <DashboardPage /> }],
   },
   { path: '*', element: <NotFoundPage /> },
-])
+]
+
+export const router = createBrowserRouter(routes)
