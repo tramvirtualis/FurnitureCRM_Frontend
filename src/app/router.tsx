@@ -8,6 +8,8 @@ import CustomersPage from '@/pages/CustomersPage'
 import DashboardPage from '@/pages/DashboardPage'
 import LoginPage from '@/pages/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import ProductDetailPage from '@/pages/ProductDetailPage'
+import ProductsPage from '@/pages/ProductsPage'
 import TeamsPage from '@/pages/TeamsPage'
 import UsersPage from '@/pages/UsersPage'
 
@@ -35,6 +37,8 @@ export const routes: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       { path: 'customers', element: <CustomersPage /> },
       { path: 'customers/:id', element: <CustomerDetailPage /> },
+      { path: 'products', element: <ProductsPage /> },
+      { path: 'products/:id', element: <ProductDetailPage /> },
       {
         path: 'users',
         element: (
