@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/features/auth/api'
 import type { CurrentUser, Role } from '@/features/auth'
 import type { Customer } from '@/features/customers'
+import type { InventoryItem, StockMovement, Warehouse } from '@/features/inventory'
 import type { Product, ProductSummary, ProductVariant } from '@/features/products'
 import { useAuthStore } from '@/stores/authStore'
 import type { Page } from '@/types/api'
@@ -83,6 +84,57 @@ export function aProductSummary(overrides: Partial<ProductSummary> = {}): Produc
     maxPrice: 12500000,
     createdAt: '2026-12-01T03:00:00Z',
     updatedAt: '2026-12-02T03:00:00Z',
+    ...overrides,
+  }
+}
+
+export function aWarehouse(overrides: Partial<Warehouse> = {}): Warehouse {
+  return {
+    id: 1,
+    code: 'Q1',
+    name: 'Showroom Quận 1',
+    address: '12 Nguyễn Huệ, Quận 1',
+    active: true,
+    createdAt: '2026-12-01T03:00:00Z',
+    updatedAt: '2026-12-01T03:00:00Z',
+    ...overrides,
+  }
+}
+
+export function anInventoryItem(overrides: Partial<InventoryItem> = {}): InventoryItem {
+  return {
+    warehouseId: 1,
+    warehouseName: 'Showroom Quận 1',
+    variantId: 11,
+    productId: 1,
+    productName: 'Sofa góc Elba',
+    sku: 'SF-ELBA-XAM',
+    variantName: 'Xám, 2m4',
+    onHand: 7,
+    reserved: 2,
+    available: 5,
+    updatedAt: '2026-12-02T03:00:00Z',
+    ...overrides,
+  }
+}
+
+export function aMovement(overrides: Partial<StockMovement> = {}): StockMovement {
+  return {
+    id: 101,
+    type: 'RECEIPT',
+    warehouseId: 1,
+    warehouseName: 'Showroom Quận 1',
+    variantId: 11,
+    productName: 'Sofa góc Elba',
+    sku: 'SF-ELBA-XAM',
+    variantName: 'Xám, 2m4',
+    quantity: 10,
+    onHandAfter: 10,
+    note: 'Nhập lô tháng 12',
+    reversalOfId: null,
+    createdById: 2,
+    createdByName: 'Trưởng kho',
+    createdAt: '2026-12-02T03:00:00Z',
     ...overrides,
   }
 }

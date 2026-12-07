@@ -14,6 +14,8 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Báo giá' },
   { label: 'Đơn hàng' },
   { label: 'Sản phẩm', to: '/products' },
+  { label: 'Tồn kho', to: '/inventory' },
+  { label: 'Kho', to: '/warehouses', roles: ['ADMIN', 'MANAGER'] },
   { label: 'Nhân viên', to: '/users', roles: ['ADMIN', 'MANAGER'] },
   { label: 'Nhóm', to: '/teams', roles: ['ADMIN', 'MANAGER'] },
 ]
