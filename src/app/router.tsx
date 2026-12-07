@@ -6,12 +6,15 @@ import AccountPage from '@/pages/AccountPage'
 import CustomerDetailPage from '@/pages/CustomerDetailPage'
 import CustomersPage from '@/pages/CustomersPage'
 import DashboardPage from '@/pages/DashboardPage'
+import InventoryPage from '@/pages/InventoryPage'
 import LoginPage from '@/pages/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
 import ProductsPage from '@/pages/ProductsPage'
+import StockMovementsPage from '@/pages/StockMovementsPage'
 import TeamsPage from '@/pages/TeamsPage'
 import UsersPage from '@/pages/UsersPage'
+import WarehousesPage from '@/pages/WarehousesPage'
 
 // Trang quản lý nhân viên, nhóm: ADMIN quản lý, MANAGER chỉ xem nhóm mình
 const MANAGEMENT_ROLES = ['ADMIN', 'MANAGER'] as const
@@ -39,6 +42,16 @@ export const routes: RouteObject[] = [
       { path: 'customers/:id', element: <CustomerDetailPage /> },
       { path: 'products', element: <ProductsPage /> },
       { path: 'products/:id', element: <ProductDetailPage /> },
+      { path: 'inventory', element: <InventoryPage /> },
+      {
+        path: 'inventory/movements',
+        element: (
+          <RequireRole roles={MANAGEMENT_ROLES}>
+            <StockMovementsPage />
+          </RequireRole>
+        ),
+      },
+      { path: 'warehouses', element: <WarehousesPage /> },
       {
         path: 'users',
         element: (
