@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { getCurrentUser, login } from '@/features/auth/api'
 import { useAuthStore } from '@/stores/authStore'
 import { problemError } from '@/test/problem'
+import { aUser } from '@/test/fixtures'
 import { renderApp } from '@/test/renderApp'
 
 vi.mock('@/features/auth/api')
@@ -72,14 +73,9 @@ describe('LoginPage', () => {
       refreshToken: 'refresh',
       refreshExpiresIn: 1_209_600,
     })
-    vi.mocked(getCurrentUser).mockResolvedValue({
-      id: 1,
-      email: 'sale@mocan.vn',
-      fullName: 'Nguyễn Văn A',
-      role: 'SALE',
-      teamId: null,
-      active: true,
-    })
+    vi.mocked(getCurrentUser).mockResolvedValue(
+      aUser({ id: 1, email: 'sale@mocan.vn', fullName: 'Nguyễn Văn A', role: 'SALE' }),
+    )
     renderApp('/login')
 
     fillAndSubmit('sale@mocan.vn', 'Secret@123')

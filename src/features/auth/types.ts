@@ -16,11 +16,19 @@ export interface TokenResponse {
   refreshExpiresIn: number
 }
 
+// Khớp UserResponse bên backend; dùng cho cả người đang đăng nhập và danh sách nhân viên
 export interface CurrentUser {
   id: number
   email: string
   fullName: string
   role: Role
   teamId: number | null
+  teamName: string | null
   active: boolean
+  createdAt: string
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string
+  newPassword: string
 }

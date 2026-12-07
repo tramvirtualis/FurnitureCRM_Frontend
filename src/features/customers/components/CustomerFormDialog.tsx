@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import FormField from '@/components/common/FormField'
+import OptionSelect from '@/components/common/OptionSelect'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -20,6 +21,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { useCurrentUser } from '@/features/auth'
+import { useAssignableOwners } from '@/features/users/hooks'
 import { applyServerErrors } from '@/lib/formErrors'
 import { useCreateCustomer, useUpdateCustomer } from '../hooks'
 import { SOURCE_LABELS, STATUS_LABELS } from '../labels'
@@ -32,14 +35,18 @@ import {
 } from '../schemas'
 import { CUSTOMER_SOURCES, CUSTOMER_STATUSES, type Customer } from '../types'
 
-const FIELDS = ['fullName', 'phone', 'email', 'address', 'source', 'status'] as const
+const FIELDS = ['fullName', 'phone', 'email', 'address', 'source', 'status', 'ownerId'] as const
 
-const PHONE_ERRORS = {
+const ERRORS = {
   CUSTOMER_PHONE_EXISTS: {
     field: 'phone',
     message: 'Số điện thoại này đã có khách hàng khác dùng.',
   },
   INVALID_PHONE: { field: 'phone', message: 'Cần số di động Việt Nam 10 số, ví dụ 0912 345 678.' },
+  INVALID_OWNER: {
+    field: 'ownerId',
+    message: 'Người phụ trách không hợp lệ hoặc không thuộc nhóm của bạn.',
+  },
 } as const
 
 type Props = {
@@ -55,6 +62,19 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
   const createMutation = useCreateCustomer()
   const updateMutation = useUpdateCustomer(customer?.id ?? 0)
   const mutation = isEdit ? updateMutation : createMutation
+
+  // Chỉ ADMIN, MANAGER được chọn người phụ trách (khớp luật backend)
+  const { data: currentUser } = useCurrentUser()
+  const canAssignOwner = currentUser?.role === 'ADMIN' || currentUser?.role === 'MANAGER'
+  const { data: owners = [] } = useAssignableOwners(open && canAssignOwner)
+  const ownerOptions = owners.map((u) => ({ value: String(u.id), label: u.fullName }))
+  // Người đang phụ trách có thể không nằm trong danh sách (đã khóa, ngoài nhóm) nhưng vẫn cần hiện tên
+  if (customer?.ownerId && !owners.some((u) => u.id === customer.ownerId)) {
+    ownerOptions.unshift({
+      value: String(customer.ownerId),
+      label: customer.ownerName ?? `#${customer.ownerId}`,
+    })
+  }
 
   const {
     register,
@@ -74,12 +94,12 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
   }, [open, customer, reset])
 
   const onSubmit = (values: CustomerFormValues) =>
-    mutation.mutate(toCustomerRequest(values, customer?.ownerId ?? null), {
+    mutation.mutate(toCustomerRequest(values), {
       onSuccess: (saved) => {
         onOpenChange(false)
         onSaved?.(saved)
       },
-      onError: (error) => applyServerErrors(error, setError, FIELDS, PHONE_ERRORS),
+      onError: (error) => applyServerErrors(error, setError, FIELDS, ERRORS),
     })
 
   return (
@@ -88,7 +108,11 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Sửa khách hàng' : 'Thêm khách hàng'}</DialogTitle>
           <DialogDescription>
-            {isEdit ? customer.fullName : 'Khách bạn thêm sẽ do bạn phụ trách nếu bạn là sale.'}
+            {isEdit
+              ? customer.fullName
+              : canAssignOwner
+                ? 'Chọn người phụ trách hoặc để chưa chia.'
+                : 'Khách bạn thêm sẽ do bạn phụ trách.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -165,6 +189,23 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
               />
             </FormField>
           </div>
+          {canAssignOwner && (
+            <FormField id="ownerId" label="Người phụ trách" error={errors.ownerId?.message}>
+              <Controller
+                control={control}
+                name="ownerId"
+                render={({ field }) => (
+                  <OptionSelect
+                    id="ownerId"
+                    value={field.value}
+                    onChange={field.onChange}
+                    options={ownerOptions}
+                    emptyLabel="Chưa chia"
+                  />
+                )}
+              />
+            </FormField>
+          )}
           {errors.root && (
             <p role="alert" className="text-destructive text-sm">
               {errors.root.message}

@@ -1,16 +1,10 @@
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { useCurrentUser, useLogout, type Role } from '@/features/auth'
+import { ROLE_LABELS, useCurrentUser, useLogout, type Role } from '@/features/auth'
 import { cn } from '@/lib/utils'
 
-type NavItem = { label: string; to?: string }
-
-const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: 'Quản trị viên',
-  MANAGER: 'Trưởng phòng',
-  SALE: 'Kinh doanh',
-  DESIGNER: 'Thiết kế',
-}
+// `roles`: chỉ hiện với các vai trò này (không có là ai cũng thấy)
+type NavItem = { label: string; to?: string; roles?: readonly Role[] }
 
 // Mục chưa có `to` là tính năng chưa làm, hiện mờ để thấy trước bố cục
 const NAV_ITEMS: NavItem[] = [
@@ -20,18 +14,23 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Báo giá' },
   { label: 'Đơn hàng' },
   { label: 'Sản phẩm' },
+  { label: 'Nhân viên', to: '/users', roles: ['ADMIN', 'MANAGER'] },
+  { label: 'Nhóm', to: '/teams', roles: ['ADMIN', 'MANAGER'] },
 ]
 
 export default function AppLayout() {
   const { data: user } = useCurrentUser()
   const logout = useLogout()
+  const navItems = NAV_ITEMS.filter(
+    (item) => !item.roles || (user && item.roles.includes(user.role)),
+  )
 
   return (
     <div className="bg-muted/30 flex min-h-screen">
       <aside className="bg-background hidden w-60 shrink-0 border-r md:block">
         <div className="flex h-14 items-center border-b px-5 font-semibold">Furniture CRM</div>
         <nav className="flex flex-col gap-1 p-3">
-          {NAV_ITEMS.map((item) =>
+          {navItems.map((item) =>
             item.to ? (
               <NavLink
                 key={item.label}
@@ -64,12 +63,15 @@ export default function AppLayout() {
           <span className="font-semibold md:hidden">Furniture CRM</span>
           <div className="ml-auto flex items-center gap-3 text-sm">
             {user && (
-              <span className="text-right leading-tight">
+              <Link
+                to="/account"
+                className="hover:bg-muted rounded-md px-2 py-1 text-right leading-tight"
+              >
                 <span className="block font-medium">{user.fullName}</span>
                 <span className="text-muted-foreground block text-xs">
                   {ROLE_LABELS[user.role]}
                 </span>
-              </span>
+              </Link>
             )}
             <Button
               variant="outline"

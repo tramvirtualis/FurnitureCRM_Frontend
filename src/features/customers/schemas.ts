@@ -15,6 +15,8 @@ export const customerFormSchema = z.object({
   address: z.string().trim().max(500, 'Tối đa 500 ký tự'),
   source: z.enum(CUSTOMER_SOURCES),
   status: z.enum(CUSTOMER_STATUSES),
+  // Người phụ trách dạng chuỗi cho ô chọn; '' là chưa chia
+  ownerId: z.string(),
 })
 
 export type CustomerFormValues = z.infer<typeof customerFormSchema>
@@ -26,6 +28,7 @@ export const emptyCustomerForm: CustomerFormValues = {
   address: '',
   source: 'FACEBOOK',
   status: 'LEAD',
+  ownerId: '',
 }
 
 export const toCustomerForm = (customer: Customer): CustomerFormValues => ({
@@ -35,19 +38,17 @@ export const toCustomerForm = (customer: Customer): CustomerFormValues => ({
   address: customer.address ?? '',
   source: customer.source,
   status: customer.status,
+  ownerId: customer.ownerId ? String(customer.ownerId) : '',
 })
 
-// ownerId: tạo mới để null (SALE tạo thì backend tự gán chính người đó);
-// sửa thì gửi lại người phụ trách hiện tại để không vô tình bỏ chia khách
-export const toCustomerRequest = (
-  values: CustomerFormValues,
-  ownerId: number | null,
-): CustomerRequest => ({
+// SALE không có ô chọn người phụ trách: tạo mới gửi null (backend tự gán chính người đó),
+// sửa thì gửi lại người phụ trách hiện tại (đã nạp sẵn vào form) để không vô tình bỏ chia khách
+export const toCustomerRequest = (values: CustomerFormValues): CustomerRequest => ({
   fullName: values.fullName,
   phone: values.phone,
   email: values.email || null,
   address: values.address || null,
   source: values.source,
   status: values.status,
-  ownerId,
+  ownerId: values.ownerId ? Number(values.ownerId) : null,
 })
