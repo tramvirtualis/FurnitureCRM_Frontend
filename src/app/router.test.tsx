@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import { getCurrentUser } from '@/features/auth/api'
 import { useAuthStore } from '@/stores/authStore'
+import { aUser } from '@/test/fixtures'
 import { renderApp } from '@/test/renderApp'
 
 vi.mock('@/features/auth/api')
@@ -8,14 +9,9 @@ vi.mock('@/features/auth/api')
 describe('chặn trang theo đăng nhập', () => {
   beforeEach(() => {
     useAuthStore.getState().clearSession()
-    vi.mocked(getCurrentUser).mockResolvedValue({
-      id: 1,
-      email: 'admin@mocan.vn',
-      fullName: 'Quản trị',
-      role: 'ADMIN',
-      teamId: null,
-      active: true,
-    })
+    vi.mocked(getCurrentUser).mockResolvedValue(
+      aUser({ id: 1, email: 'admin@mocan.vn', fullName: 'Quản trị', role: 'ADMIN' }),
+    )
   })
 
   it('đưa về trang đăng nhập khi chưa đăng nhập mà mở trang cần đăng nhập', async () => {

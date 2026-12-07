@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { endSession } from '@/lib/apiClient'
 import { useAuthStore } from '@/stores/authStore'
-import { getCurrentUser, login, logout } from './api'
+import { changePassword, getCurrentUser, login, logout } from './api'
 
 export const currentUserQueryKey = ['auth', 'me'] as const
 
@@ -19,6 +19,15 @@ export function useCurrentUser() {
 export function useLogin() {
   return useMutation({
     mutationFn: login,
+    onSuccess: (tokens) =>
+      useAuthStore.getState().setTokens(tokens.accessToken, tokens.refreshToken),
+  })
+}
+
+// Đổi mật khẩu xong thay token cũ (đã bị thu hồi) bằng token mới để không bị đăng xuất
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: changePassword,
     onSuccess: (tokens) =>
       useAuthStore.getState().setTokens(tokens.accessToken, tokens.refreshToken),
   })

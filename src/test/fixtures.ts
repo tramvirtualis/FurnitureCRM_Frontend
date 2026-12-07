@@ -1,21 +1,30 @@
 import { getCurrentUser } from '@/features/auth/api'
-import type { Role } from '@/features/auth'
+import type { CurrentUser, Role } from '@/features/auth'
 import type { Customer } from '@/features/customers'
 import { useAuthStore } from '@/stores/authStore'
 import type { Page } from '@/types/api'
 
 // Dữ liệu mẫu cho test; file test phải tự vi.mock('@/features/auth/api')
 
+export function aUser(overrides: Partial<CurrentUser> = {}): CurrentUser {
+  return {
+    id: 1,
+    email: 'user@mocan.vn',
+    fullName: 'Người dùng',
+    role: 'SALE',
+    teamId: null,
+    teamName: null,
+    active: true,
+    createdAt: '2026-12-01T03:00:00Z',
+    ...overrides,
+  }
+}
+
 export function signInAs(role: Role, id = 1) {
   useAuthStore.getState().setTokens('access', 'refresh')
-  vi.mocked(getCurrentUser).mockResolvedValue({
-    id,
-    email: `${role.toLowerCase()}@mocan.vn`,
-    fullName: `Người dùng ${role}`,
-    role,
-    teamId: null,
-    active: true,
-  })
+  vi.mocked(getCurrentUser).mockResolvedValue(
+    aUser({ id, role, email: `${role.toLowerCase()}@mocan.vn`, fullName: `Người dùng ${role}` }),
+  )
 }
 
 export function aCustomer(overrides: Partial<Customer> = {}): Customer {

@@ -1,11 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { createCustomer, getCustomer, searchCustomers } from '@/features/customers/api'
-import { aCustomer, pageOf, signInAs } from '@/test/fixtures'
+import { searchUsers } from '@/features/users/api'
+import { aCustomer, aUser, pageOf, signInAs } from '@/test/fixtures'
 import { problemError } from '@/test/problem'
 import { renderApp } from '@/test/renderApp'
 
 vi.mock('@/features/auth/api')
 vi.mock('@/features/customers/api')
+vi.mock('@/features/users/api')
 
 describe('CustomersPage', () => {
   beforeEach(() => {
@@ -98,6 +100,29 @@ describe('CustomersPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
 
     expect(await screen.findByRole('link', { name: 'Nguyễn Thị Lan' })).toBeInTheDocument()
+  })
+
+  it('chỉ quản trị viên, trưởng phòng mới có ô chọn người phụ trách', async () => {
+    vi.mocked(searchCustomers).mockResolvedValue(pageOf([]))
+    vi.mocked(searchUsers).mockResolvedValue(pageOf([aUser({ id: 7, fullName: 'Sale B' })]))
+    renderApp('/customers')
+    fireEvent.click(await screen.findByRole('button', { name: 'Thêm khách hàng' }))
+    expect(within(await screen.findByRole('dialog')).queryByText('Người phụ trách')).toBeNull()
+    expect(searchUsers).not.toHaveBeenCalled()
+  })
+
+  it('quản trị viên thấy ô chọn người phụ trách lấy từ danh sách nhân viên', async () => {
+    signInAs('ADMIN')
+    vi.mocked(searchCustomers).mockResolvedValue(pageOf([]))
+    vi.mocked(searchUsers).mockResolvedValue(pageOf([aUser({ id: 7, fullName: 'Sale B' })]))
+    renderApp('/customers')
+    fireEvent.click(await screen.findByRole('button', { name: 'Thêm khách hàng' }))
+    const dialog = await screen.findByRole('dialog')
+
+    expect(within(dialog).getByText('Người phụ trách')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(searchUsers).toHaveBeenCalledWith(expect.objectContaining({ active: true })),
+    )
   })
 
   it('thêm khách: kiểm tra form, báo trùng số, lưu xong mở trang chi tiết', async () => {
