@@ -13,7 +13,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Dự án' },
   { label: 'Báo giá' },
   { label: 'Đơn hàng' },
-  { label: 'Sản phẩm' },
+  { label: 'Sản phẩm', to: '/products' },
   { label: 'Nhân viên', to: '/users', roles: ['ADMIN', 'MANAGER'] },
   { label: 'Nhóm', to: '/teams', roles: ['ADMIN', 'MANAGER'] },
 ]

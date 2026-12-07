@@ -7,11 +7,13 @@ type Props = {
   label: string
   required?: boolean
   error?: string
+  // Dòng nhỏ dưới ô nhập (ví dụ giá đã định dạng); có lỗi thì hiện lỗi thay cho dòng này
+  hint?: string
   children: ReactNode
 }
 
 // Nhãn + ô nhập + lỗi, dùng chung cho mọi form
-export default function FormField({ id, label, required, error, children }: Props) {
+export default function FormField({ id, label, required, error, hint, children }: Props) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>
@@ -23,7 +25,11 @@ export default function FormField({ id, label, required, error, children }: Prop
         )}
       </Label>
       {children}
-      {error && <p className="text-destructive text-sm">{error}</p>}
+      {error ? (
+        <p className="text-destructive text-sm">{error}</p>
+      ) : (
+        hint && <p className="text-muted-foreground text-xs">{hint}</p>
+      )}
     </div>
   )
 }
