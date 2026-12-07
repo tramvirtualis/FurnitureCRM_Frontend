@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => {
       globals: true,
       setupFiles: ['./src/test/setup.ts'],
       css: false,
+      // Mặc định 5 giây; test dựng cả app và điền form nhiều bước có thể vượt mức đó khi các file chạy song song
+      testTimeout: 15_000,
     },
   }
 })

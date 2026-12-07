@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { GuestOnly, RequireAuth, RequireRole } from '@/features/auth'
+import { ORDER_ROLES } from '@/features/orders'
 import AppLayout from '@/layouts/AppLayout'
 import AuthLayout from '@/layouts/AuthLayout'
 import AccountPage from '@/pages/AccountPage'
@@ -9,6 +10,9 @@ import DashboardPage from '@/pages/DashboardPage'
 import InventoryPage from '@/pages/InventoryPage'
 import LoginPage from '@/pages/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import OrderDetailPage from '@/pages/OrderDetailPage'
+import OrderFormPage from '@/pages/OrderFormPage'
+import OrdersPage from '@/pages/OrdersPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
 import ProductsPage from '@/pages/ProductsPage'
 import StockMovementsPage from '@/pages/StockMovementsPage'
@@ -40,6 +44,16 @@ export const routes: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       { path: 'customers', element: <CustomersPage /> },
       { path: 'customers/:id', element: <CustomerDetailPage /> },
+      ...[
+        { path: 'orders', element: <OrdersPage /> },
+        { path: 'orders/new', element: <OrderFormPage /> },
+        { path: 'orders/:id', element: <OrderDetailPage /> },
+        { path: 'orders/:id/edit', element: <OrderFormPage /> },
+      ].map((route) => ({
+        ...route,
+        // Nhân viên thiết kế không làm đơn bán lẻ (backend cũng chặn)
+        element: <RequireRole roles={ORDER_ROLES}>{route.element}</RequireRole>,
+      })),
       { path: 'products', element: <ProductsPage /> },
       { path: 'products/:id', element: <ProductDetailPage /> },
       { path: 'inventory', element: <InventoryPage /> },

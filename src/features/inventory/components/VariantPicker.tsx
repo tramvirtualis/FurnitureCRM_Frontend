@@ -12,10 +12,12 @@ type Props = {
   value: string
   onChange: (variantId: string) => void
   invalid?: boolean
+  // Nhãn của biến thể đã chọn sẵn từ trước (ví dụ sửa đơn), hiện thay cho ô tìm
+  selectedLabel?: string
 }
 
 // Chọn biến thể qua hai bước: tìm sản phẩm theo tên / SKU, rồi chọn biến thể của sản phẩm đó
-export default function VariantPicker({ id, value, onChange, invalid }: Props) {
+export default function VariantPicker({ id, value, onChange, invalid, selectedLabel }: Props) {
   const [q, setQ] = useState('')
   const search = useSearchInput('', setQ)
   const [productId, setProductId] = useState<number | null>(null)
@@ -27,6 +29,17 @@ export default function VariantPicker({ id, value, onChange, invalid }: Props) {
   useEffect(() => {
     if (onlyVariant && !value) onChange(String(onlyVariant.id))
   }, [onlyVariant, value, onChange])
+
+  if (productId === null && value && selectedLabel) {
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-sm">
+        <span>{selectedLabel}</span>
+        <Button type="button" variant="link" size="sm" onClick={() => onChange('')}>
+          Đổi sản phẩm
+        </Button>
+      </div>
+    )
+  }
 
   if (productId !== null) {
     return (

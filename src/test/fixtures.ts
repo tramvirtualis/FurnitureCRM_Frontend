@@ -2,6 +2,7 @@ import { getCurrentUser } from '@/features/auth/api'
 import type { CurrentUser, Role } from '@/features/auth'
 import type { Customer } from '@/features/customers'
 import type { InventoryItem, StockMovement, Warehouse } from '@/features/inventory'
+import type { Order, OrderSummary } from '@/features/orders'
 import type { Product, ProductSummary, ProductVariant } from '@/features/products'
 import { useAuthStore } from '@/stores/authStore'
 import type { Page } from '@/types/api'
@@ -135,6 +136,75 @@ export function aMovement(overrides: Partial<StockMovement> = {}): StockMovement
     createdById: 2,
     createdByName: 'Trưởng kho',
     createdAt: '2026-12-02T03:00:00Z',
+    ...overrides,
+  }
+}
+
+export function anOrder(overrides: Partial<Order> = {}): Order {
+  return {
+    id: 1,
+    code: 'DH000001',
+    customerId: 5,
+    customerName: 'Nguyễn Thị Lan',
+    ownerId: 3,
+    ownerName: 'Sale A1',
+    status: 'DRAFT',
+    subtotal: 27700000,
+    discount: 200000,
+    total: 27500000,
+    note: 'Giao giờ hành chính',
+    cancelReason: null,
+    lines: [
+      {
+        id: 1,
+        variantId: 11,
+        warehouseId: 1,
+        warehouseName: 'Showroom Quận 1',
+        sku: 'SF-ELBA-XAM',
+        productName: 'Sofa góc Elba',
+        variantName: 'Xám, 2m4',
+        unitPrice: 12500000,
+        quantity: 2,
+        discount: 500000,
+        lineTotal: 24500000,
+      },
+      {
+        id: 2,
+        variantId: 21,
+        warehouseId: 2,
+        warehouseName: 'Kho tổng',
+        sku: 'BT-AKI',
+        productName: 'Bàn trà Aki',
+        variantName: 'Gỗ sồi, 80cm',
+        unitPrice: 3200000,
+        quantity: 1,
+        discount: 0,
+        lineTotal: 3200000,
+      },
+    ],
+    createdById: 3,
+    createdByName: 'Sale A1',
+    confirmedAt: null,
+    deliveredAt: null,
+    cancelledAt: null,
+    createdAt: '2026-12-01T03:00:00Z',
+    updatedAt: '2026-12-01T03:00:00Z',
+    ...overrides,
+  }
+}
+
+export function anOrderSummary(overrides: Partial<OrderSummary> = {}): OrderSummary {
+  return {
+    id: 1,
+    code: 'DH000001',
+    customerId: 5,
+    customerName: 'Nguyễn Thị Lan',
+    ownerId: 3,
+    ownerName: 'Sale A1',
+    status: 'CONFIRMED',
+    total: 27500000,
+    createdAt: '2026-12-01T03:00:00Z',
+    updatedAt: '2026-12-01T03:00:00Z',
     ...overrides,
   }
 }
