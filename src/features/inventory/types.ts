@@ -56,6 +56,7 @@ export const MOVEMENT_TYPES = [
   'TRANSFER_OUT',
   'TRANSFER_IN',
   'REVERSAL',
+  'SALE',
 ] as const
 export type StockMovementType = (typeof MOVEMENT_TYPES)[number]
 

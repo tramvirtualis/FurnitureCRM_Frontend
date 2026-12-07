@@ -8,9 +8,11 @@ export const MOVEMENT_TYPE_LABELS: Record<StockMovementType, string> = {
   TRANSFER_OUT: 'Chuyển đi',
   TRANSFER_IN: 'Chuyển đến',
   REVERSAL: 'Phiếu đảo',
+  SALE: 'Giao đơn',
 }
 
-// Khớp backend: chuyển kho nhầm thì chuyển ngược lại, phiếu đảo không đảo tiếp được
+// Khớp backend: chuyển kho nhầm thì chuyển ngược lại, phiếu đảo không đảo tiếp được,
+// phiếu giao đơn xử lý qua đơn hàng
 export const isReversible = (type: StockMovementType) =>
   type === 'RECEIPT' || type === 'ISSUE' || type === 'ADJUSTMENT'
 
