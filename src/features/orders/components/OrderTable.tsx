@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import InitialsAvatar from '@/components/common/InitialsAvatar'
 import {
   Table,
   TableBody,
@@ -16,35 +17,42 @@ export default function OrderTable({ orders }: { orders: OrderSummary[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Mã đơn</TableHead>
+          <TableHead>Đơn hàng</TableHead>
           <TableHead>Khách hàng</TableHead>
           <TableHead>Phụ trách</TableHead>
           <TableHead>Trạng thái</TableHead>
           <TableHead className="text-right">Tổng tiền</TableHead>
-          <TableHead className="text-right">Ngày tạo</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {orders.map((order) => (
           <TableRow key={order.id}>
-            <TableCell className="font-mono text-xs font-medium">
-              <Link to={`/orders/${order.id}`} className="hover:underline">
+            <TableCell>
+              <Link
+                to={`/orders/${order.id}`}
+                className="text-primary font-mono text-sm font-semibold hover:underline"
+              >
                 {order.code}
               </Link>
+              <div className="text-muted-foreground text-xs">
+                {formatDateTime(order.createdAt, 'DD/MM/YYYY HH:mm')}
+              </div>
             </TableCell>
             <TableCell>
-              {order.customerName ?? <span className="text-muted-foreground">Khách đã xóa</span>}
+              {order.customerName ? (
+                <div className="flex items-center gap-2.5">
+                  <InitialsAvatar name={order.customerName} />
+                  <span className="font-medium">{order.customerName}</span>
+                </div>
+              ) : (
+                <span className="text-muted-foreground">Khách đã xóa</span>
+              )}
             </TableCell>
-            <TableCell>{order.ownerName}</TableCell>
+            <TableCell className="text-muted-foreground">{order.ownerName}</TableCell>
             <TableCell>
               <OrderStatusBadge status={order.status} />
             </TableCell>
-            <TableCell className="text-right font-medium tabular-nums">
-              {formatVND(order.total)}
-            </TableCell>
-            <TableCell className="text-muted-foreground text-right tabular-nums">
-              {formatDateTime(order.createdAt, 'DD/MM/YYYY')}
-            </TableCell>
+            <TableCell className="text-right font-semibold">{formatVND(order.total)}</TableCell>
           </TableRow>
         ))}
       </TableBody>

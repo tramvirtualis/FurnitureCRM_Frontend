@@ -87,7 +87,11 @@ export default function ProductFormDialog({ open, onOpenChange, onSaved }: Props
     setValue,
     getValues,
     formState: { errors },
-  } = useForm<CreateProductFormValues>({ resolver, defaultValues: emptyProductForm })
+  } = useForm<CreateProductFormValues>({
+    mode: 'onTouched',
+    resolver,
+    defaultValues: emptyProductForm,
+  })
   const category = useWatch({ control, name: 'category' })
   const { attributes, isPending: loadingAttributes } = useCategoryAttributes(category)
   const { fields, append, remove } = useFieldArray({ control, name: 'variants' })

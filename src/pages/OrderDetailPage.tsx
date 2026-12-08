@@ -5,12 +5,14 @@ import ConfirmDialog from '@/components/common/ConfirmDialog'
 import EmptyState from '@/components/common/EmptyState'
 import ErrorState from '@/components/common/ErrorState'
 import LoadingState from '@/components/common/LoadingState'
+import InitialsAvatar from '@/components/common/InitialsAvatar'
 import PageHeader from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   CancelOrderDialog,
   OrderLineTable,
+  OrderProgress,
   OrderStatusBadge,
   useCancelOrder,
   useConfirmOrder,
@@ -19,7 +21,7 @@ import {
 } from '@/features/orders'
 import { OrderPaymentsCard, useOrderPayments } from '@/features/payments'
 import { getProblemDetail } from '@/lib/apiClient'
-import { formatDateTime, formatVND } from '@/lib/format'
+import { formatVND } from '@/lib/format'
 
 const backLink = (
   <Link to="/orders" className="inline-flex items-center gap-1 hover:underline">
@@ -150,48 +152,46 @@ export default function OrderDetailPage() {
       )}
 
       <Card>
-        <CardHeader>
-          <CardTitle>Dòng hàng</CardTitle>
-        </CardHeader>
         <CardContent>
-          <OrderLineTable order={order} />
+          <OrderProgress order={order} />
         </CardContent>
       </Card>
+
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Dòng hàng</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <OrderLineTable order={order} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Thông tin</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="flex flex-col gap-4">
+              <InfoItem label="Khách hàng">
+                {order.customerName && (
+                  <Link
+                    to={`/customers/${order.customerId}`}
+                    className="flex items-center gap-2.5 font-medium hover:underline"
+                  >
+                    <InitialsAvatar name={order.customerName} />
+                    {order.customerName}
+                  </Link>
+                )}
+              </InfoItem>
+              <InfoItem label="Phụ trách">{order.ownerName}</InfoItem>
+              <InfoItem label="Ghi chú">{order.note}</InfoItem>
+            </dl>
+          </CardContent>
+        </Card>
+      </div>
 
       <OrderPaymentsCard orderId={order.id} />
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Thông tin</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            <InfoItem label="Khách hàng">
-              {order.customerName && (
-                <Link to={`/customers/${order.customerId}`} className="hover:underline">
-                  {order.customerName}
-                </Link>
-              )}
-            </InfoItem>
-            <InfoItem label="Phụ trách">{order.ownerName}</InfoItem>
-            <InfoItem label="Ghi chú">{order.note}</InfoItem>
-            <InfoItem label="Người tạo">
-              {order.createdByName} · {formatDateTime(order.createdAt)}
-            </InfoItem>
-            {order.confirmedAt && (
-              <InfoItem label="Xác nhận lúc">{formatDateTime(order.confirmedAt)}</InfoItem>
-            )}
-            {order.deliveredAt && (
-              <InfoItem label="Giao lúc">{formatDateTime(order.deliveredAt)}</InfoItem>
-            )}
-            {order.cancelledAt && (
-              <InfoItem label="Hủy lúc">
-                {formatDateTime(order.cancelledAt)} · {order.cancelReason}
-              </InfoItem>
-            )}
-          </dl>
-        </CardContent>
-      </Card>
 
       <ConfirmDialog
         open={pendingAction !== null}

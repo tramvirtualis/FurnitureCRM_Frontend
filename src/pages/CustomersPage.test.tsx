@@ -33,7 +33,14 @@ describe('CustomersPage', () => {
     const link = await screen.findByRole('link', { name: 'Nguyễn Thị Lan' })
     expect(link).toHaveAttribute('href', '/customers/1')
     expect(screen.getByText('Facebook')).toBeInTheDocument()
-    expect(screen.getAllByText('Tiềm năng')).toHaveLength(2)
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByText('Tiềm năng')).toHaveLength(2)
+    // Thanh phân bổ: mỗi trạng thái một nút lọc kèm số đếm (cùng kết quả mẫu cho mọi trạng thái)
+    const filters = await screen.findByRole('list', { name: 'Lọc theo trạng thái' })
+    expect(within(filters).getByRole('button', { name: /Tiềm năng\s*2/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     expect(screen.getByText('Sale A1')).toBeInTheDocument()
     expect(screen.getByText('Chưa chia')).toBeInTheDocument()
   })

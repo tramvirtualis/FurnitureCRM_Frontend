@@ -1,5 +1,6 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2, Users } from 'lucide-react'
 import { Link } from 'react-router'
+import InitialsAvatar from '@/components/common/InitialsAvatar'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -35,10 +36,21 @@ export default function TeamTable({ teams, canManage, onEdit, onDelete }: Props)
           <TableRow key={team.id}>
             <TableCell className="font-medium">{team.name}</TableCell>
             <TableCell>
-              {team.managerName ?? <span className="text-muted-foreground">Chưa có</span>}
+              {team.managerName ? (
+                <div className="flex items-center gap-2.5">
+                  <InitialsAvatar name={team.managerName} />
+                  {team.managerName}
+                </div>
+              ) : (
+                <span className="text-warning text-sm">Chưa có trưởng nhóm</span>
+              )}
             </TableCell>
             <TableCell className="text-right tabular-nums">
-              <Link to={`/users?teamId=${team.id}`} className="hover:underline">
+              <Link
+                to={`/users?teamId=${team.id}`}
+                className="hover:bg-accent inline-flex items-center gap-1.5 rounded-md px-2 py-1 hover:underline"
+              >
+                <Users className="text-muted-foreground size-3.5" aria-hidden />
                 {team.memberCount}
               </Link>
             </TableCell>

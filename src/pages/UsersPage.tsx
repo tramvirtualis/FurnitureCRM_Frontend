@@ -2,10 +2,8 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import ConfirmDialog from '@/components/common/ConfirmDialog'
 import EmptyState from '@/components/common/EmptyState'
-import ErrorState from '@/components/common/ErrorState'
-import LoadingState from '@/components/common/LoadingState'
+import PagedList from '@/components/common/PagedList'
 import PageHeader from '@/components/common/PageHeader'
-import PaginationBar from '@/components/common/PaginationBar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ROLES, useCurrentUser } from '@/features/auth'
@@ -21,7 +19,6 @@ import {
 } from '@/features/users'
 import { useSearchInput, useUrlFilters } from '@/hooks/useUrlFilters'
 import { getProblemDetail } from '@/lib/apiClient'
-import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
 
@@ -43,7 +40,7 @@ export default function UsersPage() {
   const active = filters.get('active')
   const search = useSearchInput(q, (value) => filters.update({ q: value || undefined }))
 
-  const { data, isPending, isError, isPlaceholderData, refetch } = useUsers({
+  const query = useUsers({
     q: q || undefined,
     role,
     teamId: teamId ? Number(teamId) : undefined,
@@ -119,43 +116,34 @@ export default function UsersPage() {
             onActiveChange={(value) => filters.update({ active: value || undefined })}
           />
 
-          {isPending ? (
-            <LoadingState label="Đang tải danh sách nhân viên..." />
-          ) : isError ? (
-            <ErrorState
-              message="Không tải được danh sách nhân viên."
-              onRetry={() => void refetch()}
-            />
-          ) : data.content.length === 0 ? (
-            <EmptyState
-              title={hasFilters ? 'Không có nhân viên phù hợp' : 'Chưa có nhân viên nào'}
-              action={
-                hasFilters && (
-                  <Button variant="outline" size="sm" onClick={clearFilters}>
-                    Xóa bộ lọc
-                  </Button>
-                )
-              }
-            />
-          ) : (
-            <>
-              <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
-                <UserTable
-                  users={data.content}
-                  canManage={canManage}
-                  onEdit={setFormUser}
-                  onResetPassword={setResetUser}
-                  onToggleActive={toggleActive}
-                />
-              </div>
-              <PaginationBar
-                page={data.number}
-                totalPages={data.totalPages}
-                totalElements={data.totalElements}
-                onPageChange={filters.setPage}
+          <PagedList
+            query={query}
+            loadingLabel="Đang tải danh sách nhân viên..."
+            errorMessage="Không tải được danh sách nhân viên."
+            onPageChange={filters.setPage}
+            empty={
+              <EmptyState
+                title={hasFilters ? 'Không có nhân viên phù hợp' : 'Chưa có nhân viên nào'}
+                action={
+                  hasFilters && (
+                    <Button variant="outline" size="sm" onClick={clearFilters}>
+                      Xóa bộ lọc
+                    </Button>
+                  )
+                }
               />
-            </>
-          )}
+            }
+          >
+            {(users) => (
+              <UserTable
+                users={users}
+                canManage={canManage}
+                onEdit={setFormUser}
+                onResetPassword={setResetUser}
+                onToggleActive={toggleActive}
+              />
+            )}
+          </PagedList>
         </CardContent>
       </Card>
 

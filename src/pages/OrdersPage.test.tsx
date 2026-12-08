@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { searchOrders } from '@/features/orders/api'
 import { anOrderSummary, pageOf, signInAs } from '@/test/fixtures'
 import { renderApp } from '@/test/renderApp'
@@ -37,5 +37,36 @@ describe('OrdersPage', () => {
 
     expect(await screen.findByText('Bạn không có quyền xem trang này')).toBeInTheDocument()
     expect(searchOrders).not.toHaveBeenCalled()
+  })
+
+  it('thanh phân bổ hiện số đơn từng trạng thái; bấm chú thích để lọc', async () => {
+    signInAs('MANAGER', 2)
+    const totals = { DRAFT: 4, CONFIRMED: 5, DELIVERED: 22, CANCELLED: 5 }
+    vi.mocked(searchOrders).mockImplementation(async ({ status }) =>
+      pageOf([anOrderSummary()], { totalElements: status ? totals[status] : 36 }),
+    )
+    const { router } = renderApp('/orders')
+
+    const filters = await screen.findByRole('list', { name: 'Lọc theo trạng thái' })
+    const delivered = await within(filters).findByRole('button', { name: /Đã giao\s*22\s*61%/ })
+    expect(within(filters).getByRole('button', { name: /Tất cả\s*36/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    // Đếm theo từng trạng thái bằng trang 1 phần tử, không tải hết đơn
+    expect(searchOrders).toHaveBeenCalledWith({
+      status: 'DELIVERED',
+      customerId: undefined,
+      page: 0,
+      size: 1,
+    })
+
+    fireEvent.click(delivered)
+    expect(router.state.location.search).toBe('?status=DELIVERED')
+    expect(delivered).toHaveAttribute('aria-pressed', 'true')
+
+    // Bấm lại thì bỏ lọc
+    fireEvent.click(delivered)
+    expect(router.state.location.search).toBe('')
   })
 })

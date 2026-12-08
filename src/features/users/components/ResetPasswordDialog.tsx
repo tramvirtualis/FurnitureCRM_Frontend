@@ -32,6 +32,7 @@ export default function ResetPasswordDialog({ user, onClose }: Props) {
     setError,
     formState: { errors },
   } = useForm<ResetPasswordFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { newPassword: '' },
   })

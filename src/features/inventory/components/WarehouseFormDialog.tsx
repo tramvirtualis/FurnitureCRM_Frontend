@@ -47,6 +47,7 @@ export default function WarehouseFormDialog({ open, onOpenChange, warehouse }: P
     setError,
     formState: { errors },
   } = useForm<WarehouseFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(warehouseFormSchema),
     defaultValues: toWarehouseForm(warehouse),
   })

@@ -73,6 +73,7 @@ function PaymentForm({
     setError,
     formState: { errors },
   } = useForm<PaymentFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(paymentFormSchema),
     defaultValues: emptyPaymentForm,
   })

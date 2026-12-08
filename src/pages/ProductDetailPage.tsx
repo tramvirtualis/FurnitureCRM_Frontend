@@ -1,6 +1,7 @@
-import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Layers, Pencil, Plus, Ruler, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import CompletenessMeter from '@/components/common/CompletenessMeter'
 import ConfirmDialog from '@/components/common/ConfirmDialog'
 import EmptyState from '@/components/common/EmptyState'
 import ErrorState from '@/components/common/ErrorState'
@@ -13,8 +14,10 @@ import { useCurrentUser } from '@/features/auth'
 import {
   canEditProducts,
   CATEGORY_LABELS,
+  PRODUCT_IMAGE_INPUT_ID,
   ProductImageCard,
   ProductInfoDialog,
+  productProfileItems,
   useDeleteProduct,
   useDeleteVariant,
   useProduct,
@@ -33,11 +36,13 @@ function specsOf(product: Product) {
   return [
     {
       label: 'Kích thước (R × S × C)',
+      icon: Ruler,
       value: hasSize ? `${[widthCm, depthCm, heightCm].map((v) => v ?? '?').join(' × ')} cm` : null,
     },
-    { label: 'Chất liệu chính', value: material },
+    { label: 'Chất liệu chính', value: material, icon: Layers },
     {
       label: 'Bảo hành',
+      icon: ShieldCheck,
       value:
         warrantyMonths === null
           ? null
@@ -67,6 +72,8 @@ export default function ProductDetailPage() {
   const deleteVariant = useDeleteVariant(productId)
 
   const [editing, setEditing] = useState(false)
+  // Ô cần đặt con trỏ khi mở form sửa từ thước hồ sơ
+  const [editFocus, setEditFocus] = useState<string | undefined>()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   // undefined: đóng; null: thêm mới; có biến thể: sửa
   const [formVariant, setFormVariant] = useState<ProductVariant | null | undefined>(undefined)
@@ -93,6 +100,22 @@ export default function ProductDetailPage() {
       <ErrorState message="Không tải được thông tin sản phẩm." onRetry={() => void refetch()} />
     )
   }
+
+  const openEdit = (focusId?: string) => {
+    setEditFocus(focusId)
+    setEditing(true)
+  }
+  const profileItems = productProfileItems(product).map((item) => ({
+    label: item.label,
+    done: item.done,
+    onAdd:
+      canEdit && item.focusId
+        ? () =>
+            item.focusId === PRODUCT_IMAGE_INPUT_ID
+              ? document.getElementById(PRODUCT_IMAGE_INPUT_ID)?.click()
+              : openEdit(item.focusId)
+        : undefined,
+  }))
 
   const confirmDeleteProduct = () =>
     deleteProduct.mutate(product.id, {
@@ -126,7 +149,7 @@ export default function ProductDetailPage() {
         actions={
           canEdit && (
             <>
-              <Button variant="outline" onClick={() => setEditing(true)}>
+              <Button variant="outline" onClick={() => openEdit()}>
                 <Pencil />
                 Sửa
               </Button>
@@ -152,53 +175,74 @@ export default function ProductDetailPage() {
       )}
 
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,280px)_1fr]">
-        <ProductImageCard product={product} canEdit={canEdit} />
-        <Card>
-          <CardHeader>
-            <CardTitle>Thông tin</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            {product.description ? (
-              <p className="text-sm whitespace-pre-line">{product.description}</p>
-            ) : (
-              <p className="text-muted-foreground text-sm">Chưa có mô tả</p>
-            )}
-            <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-              {specsOf(product).map(({ label, value }) => (
-                <div key={label} className="contents">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd>{value ?? <span className="text-muted-foreground">Chưa nhập</span>}</dd>
-                </div>
-              ))}
-            </dl>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-6">
+          <ProductImageCard product={product} canEdit={canEdit} />
+          <Card>
+            <CardContent>
+              <CompletenessMeter title="Hồ sơ sản phẩm" items={profileItems} />
+            </CardContent>
+          </Card>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Thông tin</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
+              {product.description ? (
+                <p className="text-sm leading-relaxed whitespace-pre-line">{product.description}</p>
+              ) : (
+                <p className="text-muted-foreground text-sm">Chưa có mô tả</p>
+              )}
+              <dl className="grid gap-3 sm:grid-cols-3">
+                {specsOf(product).map(({ label, value, icon: Icon }) => (
+                  <div key={label} className="bg-muted/60 flex items-start gap-3 rounded-lg p-3">
+                    <Icon className="text-primary mt-0.5 size-4 shrink-0" aria-hidden />
+                    <div className="min-w-0">
+                      <dt className="text-muted-foreground text-xs">{label}</dt>
+                      <dd className="text-sm font-medium">
+                        {value ?? (
+                          <span className="text-muted-foreground font-normal">Chưa nhập</span>
+                        )}
+                      </dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <CardTitle>Biến thể ({product.variants.length})</CardTitle>
+              {canEdit && (
+                <Button size="sm" variant="outline" onClick={() => setFormVariant(null)}>
+                  <Plus />
+                  Thêm biến thể
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent>
+              <VariantTable
+                variants={product.variants}
+                canEdit={canEdit}
+                onEdit={setFormVariant}
+                onDelete={(variant) => {
+                  deleteVariant.reset()
+                  setDeletingVariant(variant)
+                }}
+              />
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle>Biến thể ({product.variants.length})</CardTitle>
-          {canEdit && (
-            <Button size="sm" variant="outline" onClick={() => setFormVariant(null)}>
-              <Plus />
-              Thêm biến thể
-            </Button>
-          )}
-        </CardHeader>
-        <CardContent>
-          <VariantTable
-            variants={product.variants}
-            canEdit={canEdit}
-            onEdit={setFormVariant}
-            onDelete={(variant) => {
-              deleteVariant.reset()
-              setDeletingVariant(variant)
-            }}
-          />
-        </CardContent>
-      </Card>
-
-      <ProductInfoDialog open={editing} onOpenChange={setEditing} product={product} />
+      <ProductInfoDialog
+        open={editing}
+        onOpenChange={setEditing}
+        product={product}
+        focusId={editFocus}
+      />
       <VariantFormDialog
         open={formVariant !== undefined}
         onOpenChange={(open) => !open && setFormVariant(undefined)}

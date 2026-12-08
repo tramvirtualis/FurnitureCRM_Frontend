@@ -1,36 +1,34 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import EmptyState from '@/components/common/EmptyState'
-import ErrorState from '@/components/common/ErrorState'
-import LoadingState from '@/components/common/LoadingState'
-import OptionSelect from '@/components/common/OptionSelect'
+import PagedList from '@/components/common/PagedList'
 import PageHeader from '@/components/common/PageHeader'
-import PaginationBar from '@/components/common/PaginationBar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { ORDER_STATUS_LABELS, ORDER_STATUSES, OrderTable, useOrders } from '@/features/orders'
+import {
+  ORDER_STATUSES,
+  OrderStatusOverview,
+  OrderTable,
+  useOrders,
+  useOrderStatusCounts,
+} from '@/features/orders'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
-import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
-
-const STATUS_OPTIONS = ORDER_STATUSES.map((value) => ({
-  value,
-  label: ORDER_STATUS_LABELS[value],
-}))
 
 // Route chỉ mở cho ADMIN, MANAGER, SALE; backend lọc đơn theo phạm vi của từng người
 export default function OrdersPage() {
   const filters = useUrlFilters()
   const status = ORDER_STATUSES.find((s) => s === filters.get('status'))
-  const customerId = filters.get('customerId')
+  const customerId = filters.get('customerId') ? Number(filters.get('customerId')) : undefined
 
-  const { data, isPending, isError, isPlaceholderData, refetch } = useOrders({
+  const query = useOrders({
     status,
-    customerId: customerId ? Number(customerId) : undefined,
+    customerId,
     page: filters.page,
     size: PAGE_SIZE,
   })
+  const overview = useOrderStatusCounts(customerId)
   const hasFilters = !!(status || customerId)
 
   return (
@@ -48,47 +46,43 @@ export default function OrdersPage() {
         }
       />
 
+      {/* Số đếm lỗi thì bỏ qua phần tổng quan, danh sách vẫn dùng được */}
+      {!overview.isPending && !overview.isError && (
+        <Card>
+          <CardContent>
+            <OrderStatusOverview
+              counts={overview.counts}
+              selected={status}
+              onSelect={(next) => filters.update({ status: next })}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardContent className="flex flex-col gap-4">
-          <OptionSelect
-            aria-label="Lọc theo trạng thái"
-            className="sm:w-56"
-            value={status ?? ''}
-            onChange={(value) => filters.update({ status: value || undefined })}
-            options={STATUS_OPTIONS}
-            emptyLabel="Mọi trạng thái"
-          />
-
-          {isPending ? (
-            <LoadingState label="Đang tải danh sách đơn..." />
-          ) : isError ? (
-            <ErrorState message="Không tải được danh sách đơn." onRetry={() => void refetch()} />
-          ) : data.content.length === 0 ? (
-            hasFilters ? (
-              <EmptyState
-                title="Không có đơn phù hợp"
-                action={
-                  <Button variant="outline" size="sm" onClick={filters.clear}>
-                    Xóa bộ lọc
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyState title="Chưa có đơn nào" description="Tạo đơn đầu tiên cho khách." />
-            )
-          ) : (
-            <>
-              <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
-                <OrderTable orders={data.content} />
-              </div>
-              <PaginationBar
-                page={data.number}
-                totalPages={data.totalPages}
-                totalElements={data.totalElements}
-                onPageChange={filters.setPage}
-              />
-            </>
-          )}
+          <PagedList
+            query={query}
+            loadingLabel="Đang tải danh sách đơn..."
+            errorMessage="Không tải được danh sách đơn."
+            onPageChange={filters.setPage}
+            empty={
+              hasFilters ? (
+                <EmptyState
+                  title="Không có đơn phù hợp"
+                  action={
+                    <Button variant="outline" size="sm" onClick={filters.clear}>
+                      Xóa bộ lọc
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState title="Chưa có đơn nào" description="Tạo đơn đầu tiên cho khách." />
+              )
+            }
+          >
+            {(orders) => <OrderTable orders={orders} />}
+          </PagedList>
         </CardContent>
       </Card>
     </div>

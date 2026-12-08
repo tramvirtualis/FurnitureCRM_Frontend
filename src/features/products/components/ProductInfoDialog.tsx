@@ -45,11 +45,13 @@ type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
   product: Product
+  // id của ô cần đặt con trỏ khi mở (bấm "Thêm" ở thước hồ sơ đầy đủ); không có thì ô đầu tiên
+  focusId?: string
 }
 
 // Sửa tên, loại, mô tả, thông số. Biến thể sửa riêng từng dòng ở trang chi tiết.
 // Đổi loại mà biến thể không khớp bộ thuộc tính của loại mới thì backend từ chối, thông báo hiện ở cuối form
-export default function ProductInfoDialog({ open, onOpenChange, product }: Props) {
+export default function ProductInfoDialog({ open, onOpenChange, product, focusId }: Props) {
   const mutation = useUpdateProduct(product.id)
   const {
     register,
@@ -59,6 +61,7 @@ export default function ProductInfoDialog({ open, onOpenChange, product }: Props
     setError,
     formState: { errors },
   } = useForm<ProductInfoFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(productInfoSchema),
     defaultValues: toProductInfoForm(product),
   })
@@ -75,7 +78,16 @@ export default function ProductInfoDialog({ open, onOpenChange, product }: Props
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent
+        className="sm:max-w-xl"
+        onOpenAutoFocus={(event) => {
+          const target = focusId ? document.getElementById(focusId) : null
+          if (target) {
+            event.preventDefault()
+            target.focus()
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Sửa sản phẩm</DialogTitle>
           <DialogDescription>{product.name}</DialogDescription>

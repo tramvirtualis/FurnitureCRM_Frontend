@@ -38,6 +38,12 @@ describe('OrderDetailPage', () => {
     expect(screen.getByRole('link', { name: 'Sửa' })).toHaveAttribute('href', '/orders/1/edit')
     expect(screen.getByRole('button', { name: 'Hủy đơn' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Giao hàng' })).not.toBeInTheDocument()
+    // Đơn nháp: bước đang chờ là xác nhận
+    const progress = screen.getByRole('list', { name: 'Tiến trình đơn' })
+    expect(within(progress).getByText('Xác nhận').closest('li')).toHaveAttribute(
+      'aria-current',
+      'step',
+    )
   })
 
   it('xác nhận thiếu hàng thì hiện thông báo backend nêu rõ SKU', async () => {
@@ -74,7 +80,10 @@ describe('OrderDetailPage', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Đã giao hàng' }))
 
     expect(await screen.findByText('Đã giao')).toBeInTheDocument()
-    expect(screen.getByText('Giao lúc')).toBeInTheDocument()
+    // Mốc giao hàng hiện ở tiến trình đơn, theo giờ Việt Nam
+    const progress = screen.getByRole('list', { name: 'Tiến trình đơn' })
+    const deliveredStep = within(progress).getByText('Giao hàng').closest('li')!
+    expect(within(deliveredStep).getByText('03/12/2026 10:00')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Hủy đơn' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Giao hàng' })).not.toBeInTheDocument()
   })
@@ -102,7 +111,10 @@ describe('OrderDetailPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy đơn' }))
 
     await waitFor(() => expect(cancelOrder).toHaveBeenCalledWith(1, 'Khách đổi ý'))
-    expect(await screen.findByText(/Khách đổi ý/)).toBeInTheDocument()
+    // Đơn nháp bị hủy: tiến trình dừng ở bước hủy kèm lý do, không còn bước giao
+    const progress = await screen.findByRole('list', { name: 'Tiến trình đơn' })
+    expect(await within(progress).findByText('Khách đổi ý')).toBeInTheDocument()
+    expect(within(progress).queryByText('Giao hàng')).not.toBeInTheDocument()
   })
 
   it('báo không tìm thấy khi đơn ngoài phạm vi', async () => {

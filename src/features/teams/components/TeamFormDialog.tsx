@@ -49,6 +49,7 @@ export default function TeamFormDialog({ open, onOpenChange, team }: Props) {
     setError,
     formState: { errors },
   } = useForm<TeamFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(teamFormSchema),
     defaultValues: toTeamForm(team),
   })

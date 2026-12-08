@@ -1,5 +1,13 @@
-import { Undo2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import {
+  ArrowDownToLine,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpFromLine,
+  ClipboardCheck,
+  Truck,
+  Undo2,
+} from 'lucide-react'
+import StatusBadge, { type StatusStyle } from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -12,7 +20,24 @@ import {
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { isReversible, MOVEMENT_TYPE_LABELS } from '../labels'
-import type { StockMovement } from '../types'
+import type { StockMovement, StockMovementType } from '../types'
+
+// Loại phiếu không phải trạng thái tốt/xấu nên dùng sắc trung tính, phân biệt bằng icon
+const TYPE_ICONS = {
+  RECEIPT: ArrowDownToLine,
+  ISSUE: ArrowUpFromLine,
+  ADJUSTMENT: ClipboardCheck,
+  TRANSFER_OUT: ArrowRight,
+  TRANSFER_IN: ArrowLeft,
+  REVERSAL: Undo2,
+  SALE: Truck,
+} satisfies Record<StockMovementType, StatusStyle['icon']>
+
+const typeStyle = (type: StockMovementType): StatusStyle => ({
+  label: MOVEMENT_TYPE_LABELS[type],
+  tone: type === 'REVERSAL' ? 'muted' : 'neutral',
+  icon: TYPE_ICONS[type],
+})
 
 type Props = {
   movements: StockMovement[]
@@ -43,9 +68,7 @@ export default function MovementTable({ movements, onReverse }: Props) {
               <div className="text-xs">{m.createdByName}</div>
             </TableCell>
             <TableCell>
-              <Badge variant={m.type === 'REVERSAL' ? 'outline' : 'secondary'}>
-                {MOVEMENT_TYPE_LABELS[m.type]}
-              </Badge>
+              <StatusBadge style={typeStyle(m.type)} />
               {m.reversalOfId && (
                 <div className="text-muted-foreground mt-1 text-xs">
                   Đảo phiếu #{m.reversalOfId}

@@ -49,6 +49,7 @@ export default function AttributeFormDialog({ open, onOpenChange, attribute }: P
     setError,
     formState: { errors },
   } = useForm<AttributeFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(attributeFormSchema),
     defaultValues: toAttributeForm(attribute),
   })

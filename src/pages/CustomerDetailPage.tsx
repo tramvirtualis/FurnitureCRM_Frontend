@@ -1,6 +1,7 @@
-import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Pencil, ShoppingCart, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import CompletenessMeter from '@/components/common/CompletenessMeter'
 import ConfirmDialog from '@/components/common/ConfirmDialog'
 import EmptyState from '@/components/common/EmptyState'
 import ErrorState from '@/components/common/ErrorState'
@@ -13,12 +14,14 @@ import { useCurrentUser } from '@/features/auth'
 import {
   canDeleteCustomer,
   CustomerFormDialog,
+  customerProfileItems,
   CustomerStatusBadge,
   SOURCE_LABELS,
   STATUS_LABELS,
   useCustomer,
   useDeleteCustomer,
 } from '@/features/customers'
+import { ORDER_ROLES } from '@/features/orders'
 import { getProblemDetail } from '@/lib/apiClient'
 import { formatDateTime } from '@/lib/format'
 
@@ -38,6 +41,8 @@ export default function CustomerDetailPage() {
   const { data: currentUser } = useCurrentUser()
   const deleteMutation = useDeleteCustomer()
   const [editing, setEditing] = useState(false)
+  // Ô cần đặt con trỏ khi mở form sửa từ thước hồ sơ
+  const [editFocus, setEditFocus] = useState<string | undefined>()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   if (!validId || getProblemDetail(error)?.status === 404) {
@@ -62,6 +67,23 @@ export default function CustomerDetailPage() {
     )
   }
 
+  const role = currentUser?.role
+  // Chỉ ADMIN, MANAGER chia người phụ trách (khớp form sửa khách)
+  const canAssignOwner = role === 'ADMIN' || role === 'MANAGER'
+  const canCreateOrder = !!role && (ORDER_ROLES as readonly string[]).includes(role)
+  const openEdit = (focusId?: string) => {
+    setEditFocus(focusId)
+    setEditing(true)
+  }
+  const profileItems = customerProfileItems(customer).map((item) => ({
+    label: item.label,
+    done: item.done,
+    onAdd:
+      item.focusId && (item.focusId !== 'ownerId' || canAssignOwner)
+        ? () => openEdit(item.focusId)
+        : undefined,
+  }))
+
   const deleteCustomer = () =>
     deleteMutation.mutate(customer.id, {
       onSuccess: () => navigate('/customers', { replace: true }),
@@ -81,10 +103,22 @@ export default function CustomerDetailPage() {
         description={customer.phone}
         actions={
           <>
-            <Button variant="outline" onClick={() => setEditing(true)}>
+            <Button variant="outline" onClick={() => openEdit()}>
               <Pencil />
               Sửa
             </Button>
+            {canCreateOrder && (
+              <Button asChild>
+                {/* Khách được chọn sẵn trong form đơn, khỏi tìm lại */}
+                <Link
+                  to="/orders/new"
+                  state={{ customer: { id: customer.id, label: customer.fullName } }}
+                >
+                  <ShoppingCart />
+                  Tạo đơn
+                </Link>
+              </Button>
+            )}
             {canDeleteCustomer(currentUser?.role) && (
               <Button variant="outline" onClick={() => setConfirmingDelete(true)}>
                 <Trash2 />
@@ -107,8 +141,8 @@ export default function CustomerDetailPage() {
           <TabsTrigger value="projects">Dự án</TabsTrigger>
           <TabsTrigger value="activities">Hoạt động</TabsTrigger>
         </TabsList>
-        <TabsContent value="info">
-          <Card>
+        <TabsContent value="info" className="grid items-start gap-6 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
             <CardContent>
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <InfoItem label="Số điện thoại">{customer.phone}</InfoItem>
@@ -120,6 +154,11 @@ export default function CustomerDetailPage() {
                 <InfoItem label="Ngày tạo">{formatDateTime(customer.createdAt)}</InfoItem>
                 <InfoItem label="Cập nhật lần cuối">{formatDateTime(customer.updatedAt)}</InfoItem>
               </dl>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent>
+              <CompletenessMeter title="Hồ sơ khách" items={profileItems} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -142,7 +181,12 @@ export default function CustomerDetailPage() {
         </TabsContent>
       </Tabs>
 
-      <CustomerFormDialog open={editing} onOpenChange={setEditing} customer={customer} />
+      <CustomerFormDialog
+        open={editing}
+        onOpenChange={setEditing}
+        customer={customer}
+        focusId={editFocus}
+      />
       <ConfirmDialog
         open={confirmingDelete}
         onOpenChange={setConfirmingDelete}

@@ -48,6 +48,15 @@
   --chart-3: var(--brand-400);
   --chart-4: var(--brand-600);
   --chart-5: var(--brand-800);
+  /*
+   * Các bước có thứ tự (nháp → xác nhận → giao): một sắc độ, nhạt → đậm; trạng thái ngoài chuỗi
+   * (đã hủy) dùng xám. Đã kiểm bằng validate_palette (skill dataviz): một sắc, bước nhạt nhất
+   * tương phản >= 2:1 với thẻ, các bước kề nhau ΔE >= 15 kể cả khi mù màu.
+   */
+  --chart-stage-1: color-mix(in oklab, var(--brand-400), white 12%);
+  --chart-stage-2: var(--brand-600);
+  --chart-stage-3: var(--brand-900);
+  --chart-neutral: var(--neutral-400);
   --illustration-1: var(--brand-100);
   --illustration-2: var(--brand-200);
   --illustration-3: var(--brand-300);
@@ -105,6 +114,11 @@
 
   --chart-4: var(--brand-500);
   --chart-5: var(--brand-600);
+  /* Trên nền tối bước "nhiều" là bước sáng; bộ riêng, đã kiểm với nền thẻ tối */
+  --chart-stage-1: var(--brand-600);
+  --chart-stage-2: color-mix(in oklab, var(--brand-400), white 6%);
+  --chart-stage-3: color-mix(in oklab, var(--brand-400), white 52%);
+  --chart-neutral: var(--neutral-600);
   --logo: var(--brand-800);
 
   --sidebar: color-mix(in oklab, var(--neutral-950), black 30%);

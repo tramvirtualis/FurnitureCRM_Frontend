@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import FormField from '@/components/common/FormField'
 import OptionSelect from '@/components/common/OptionSelect'
 import { Button } from '@/components/ui/button'
@@ -55,9 +55,17 @@ type Props = {
   // Có khách là sửa, không có là thêm mới
   customer?: Customer
   onSaved?: (customer: Customer) => void
+  // id của ô cần đặt con trỏ khi mở (bấm "Thêm" ở thước hồ sơ đầy đủ); không có thì ô đầu tiên
+  focusId?: string
 }
 
-export default function CustomerFormDialog({ open, onOpenChange, customer, onSaved }: Props) {
+export default function CustomerFormDialog({
+  open,
+  onOpenChange,
+  customer,
+  onSaved,
+  focusId,
+}: Props) {
   const isEdit = !!customer
   const createMutation = useCreateCustomer()
   const updateMutation = useUpdateCustomer(customer?.id ?? 0)
@@ -82,11 +90,15 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
     handleSubmit,
     reset,
     setError,
-    formState: { errors },
+    formState: { errors, touchedFields },
   } = useForm<CustomerFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(customerFormSchema),
     defaultValues: customer ? toCustomerForm(customer) : emptyCustomerForm,
   })
+
+  const phone = useWatch({ control, name: 'phone' })
+  const email = useWatch({ control, name: 'email' })
 
   // Mỗi lần mở lại thì nạp dữ liệu mới nhất, bỏ lỗi cũ
   useEffect(() => {
@@ -104,7 +116,16 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent
+        className="sm:max-w-lg"
+        onOpenAutoFocus={(event) => {
+          const target = focusId ? document.getElementById(focusId) : null
+          if (target) {
+            event.preventDefault()
+            target.focus()
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Sửa khách hàng' : 'Thêm khách hàng'}</DialogTitle>
           <DialogDescription>
@@ -126,7 +147,13 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
             <Input id="fullName" aria-invalid={!!errors.fullName} {...register('fullName')} />
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="phone" label="Số điện thoại" required error={errors.phone?.message}>
+            <FormField
+              id="phone"
+              label="Số điện thoại"
+              required
+              error={errors.phone?.message}
+              valid={!!touchedFields.phone && !!phone.trim()}
+            >
               <Input
                 id="phone"
                 type="tel"
@@ -135,7 +162,12 @@ export default function CustomerFormDialog({ open, onOpenChange, customer, onSav
                 {...register('phone')}
               />
             </FormField>
-            <FormField id="email" label="Email" error={errors.email?.message}>
+            <FormField
+              id="email"
+              label="Email"
+              error={errors.email?.message}
+              valid={!!touchedFields.email && !!email.trim()}
+            >
               <Input id="email" type="email" aria-invalid={!!errors.email} {...register('email')} />
             </FormField>
           </div>

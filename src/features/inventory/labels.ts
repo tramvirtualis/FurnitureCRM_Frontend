@@ -21,3 +21,6 @@ export const canManageStock = (role: Role | undefined) => role === 'ADMIN' || ro
 
 // Chỉ ADMIN thêm, sửa, ngừng dùng kho
 export const canManageWarehouses = (role: Role | undefined) => role === 'ADMIN'
+
+// Còn có thể bán từ mức này trở xuống thì nhắc "Sắp hết". Chưa có mức tồn tối thiểu riêng từng sản phẩm
+export const LOW_STOCK_THRESHOLD = 3

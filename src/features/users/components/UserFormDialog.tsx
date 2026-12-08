@@ -61,6 +61,7 @@ export default function UserFormDialog({ open, onOpenChange, user }: Props) {
     setError,
     formState: { errors },
   } = useForm<UserFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(userFormSchema(isEdit)),
     defaultValues: toUserForm(user),
   })

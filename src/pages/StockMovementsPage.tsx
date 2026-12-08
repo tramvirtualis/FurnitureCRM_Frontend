@@ -3,11 +3,9 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import ConfirmDialog from '@/components/common/ConfirmDialog'
 import EmptyState from '@/components/common/EmptyState'
-import ErrorState from '@/components/common/ErrorState'
-import LoadingState from '@/components/common/LoadingState'
 import OptionSelect from '@/components/common/OptionSelect'
+import PagedList from '@/components/common/PagedList'
 import PageHeader from '@/components/common/PageHeader'
-import PaginationBar from '@/components/common/PaginationBar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -20,7 +18,6 @@ import {
 } from '@/features/inventory'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { getProblemDetail } from '@/lib/apiClient'
-import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
 
@@ -45,7 +42,7 @@ export default function StockMovementsPage() {
   const variantId = filters.get('variantId')
   const { data: warehouseOptions = [] } = useWarehouseOptions({ includeInactive: true })
 
-  const { data, isPending, isError, isPlaceholderData, refetch } = useMovements({
+  const query = useMovements({
     warehouseId: warehouseId ? Number(warehouseId) : undefined,
     variantId: variantId ? Number(variantId) : undefined,
     page: filters.page,
@@ -63,7 +60,7 @@ export default function StockMovementsPage() {
     : null
 
   // Lọc theo một biến thể thì lấy tên từ dòng đầu tiên (cùng biến thể)
-  const variantLabel = variantId && data?.content[0]?.sku
+  const variantLabel = variantId && query.data?.content[0]?.sku
 
   return (
     <div className="flex flex-col gap-6">
@@ -103,31 +100,23 @@ export default function StockMovementsPage() {
             )}
           </div>
 
-          {isPending ? (
-            <LoadingState label="Đang tải thẻ kho..." />
-          ) : isError ? (
-            <ErrorState message="Không tải được thẻ kho." onRetry={() => void refetch()} />
-          ) : data.content.length === 0 ? (
-            <EmptyState title="Chưa có phiếu kho nào" />
-          ) : (
-            <>
-              <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
-                <MovementTable
-                  movements={data.content}
-                  onReverse={(movement) => {
-                    reverse.reset()
-                    setReversing(movement)
-                  }}
-                />
-              </div>
-              <PaginationBar
-                page={data.number}
-                totalPages={data.totalPages}
-                totalElements={data.totalElements}
-                onPageChange={filters.setPage}
+          <PagedList
+            query={query}
+            loadingLabel="Đang tải thẻ kho..."
+            errorMessage="Không tải được thẻ kho."
+            onPageChange={filters.setPage}
+            empty={<EmptyState title="Chưa có phiếu kho nào" />}
+          >
+            {(movements) => (
+              <MovementTable
+                movements={movements}
+                onReverse={(movement) => {
+                  reverse.reset()
+                  setReversing(movement)
+                }}
               />
-            </>
-          )}
+            )}
+          </PagedList>
         </CardContent>
       </Card>
 

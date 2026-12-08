@@ -11,6 +11,10 @@ import { renderApp } from '@/test/renderApp'
 
 vi.mock('@/features/auth/api')
 vi.mock('@/features/customers/api')
+// Trang tạo đơn mở từ nút "Tạo đơn" không cần dữ liệu thật
+vi.mock('@/features/inventory/api')
+vi.mock('@/features/orders/api')
+vi.mock('@/features/products/api')
 
 describe('CustomerDetailPage', () => {
   beforeEach(() => {
@@ -71,5 +75,60 @@ describe('CustomerDetailPage', () => {
       await screen.findByRole('heading', { name: 'Không tìm thấy khách hàng' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Về danh sách khách hàng' })).toBeInTheDocument()
+  })
+
+  describe('hồ sơ khách', () => {
+    it('đếm mục đã có, mục còn thiếu lên trước; bấm Thêm mở form ở đúng ô', async () => {
+      signInAs('SALE', 3)
+      vi.mocked(getCustomer).mockResolvedValue(aCustomer({ email: null, address: null }))
+      renderApp('/customers/1')
+
+      const profile = await screen.findByRole('region', { name: 'Hồ sơ khách' })
+      expect(within(profile).getByText('4/6 mục')).toBeInTheDocument()
+      expect(within(profile).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '67')
+      expect(within(profile).getByText(/Còn/)).toHaveTextContent('Còn 2 mục nữa là đầy đủ.')
+      // Chỉ mục còn thiếu mới có nút thêm
+      expect(
+        within(profile)
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-label')),
+      ).toEqual(['Thêm email', 'Thêm địa chỉ giao hàng'])
+
+      fireEvent.click(within(profile).getByRole('button', { name: 'Thêm địa chỉ giao hàng' }))
+      const dialog = await screen.findByRole('dialog')
+      await waitFor(() => expect(within(dialog).getByLabelText(/Địa chỉ/)).toHaveFocus())
+    })
+
+    it('hồ sơ đủ thì báo đã đầy đủ, không còn nút thêm', async () => {
+      signInAs('SALE', 3)
+      renderApp('/customers/1')
+
+      const profile = await screen.findByRole('region', { name: 'Hồ sơ khách' })
+      expect(within(profile).getByText('Hồ sơ đã đầy đủ')).toBeInTheDocument()
+      expect(within(profile).queryByRole('button')).not.toBeInTheDocument()
+    })
+
+    it('số điện thoại đúng định dạng thì hiện dấu hợp lệ sau khi rời ô', async () => {
+      signInAs('SALE', 3)
+      renderApp('/customers/1')
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
+      const dialog = await screen.findByRole('dialog')
+      const phone = within(dialog).getByLabelText(/Số điện thoại/)
+      fireEvent.change(phone, { target: { value: '0987 654 321' } })
+      expect(within(dialog).queryByText('Hợp lệ')).not.toBeInTheDocument()
+      fireEvent.blur(phone)
+      expect(await within(dialog).findAllByText('Hợp lệ')).not.toHaveLength(0)
+    })
+  })
+
+  it('tạo đơn từ trang khách thì khách được chọn sẵn', async () => {
+    signInAs('SALE', 3)
+    const { router } = renderApp('/customers/1')
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Tạo đơn' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orders/new'))
+    expect(await screen.findByText('Nguyễn Thị Lan')).toBeInTheDocument()
   })
 })

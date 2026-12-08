@@ -1,14 +1,15 @@
-import { Badge } from '@/components/ui/badge'
+import { CircleCheck, CircleDashed, CircleDot, Undo2 } from 'lucide-react'
+import StatusBadge, { type StatusStyle } from '@/components/common/StatusBadge'
 import { PAYMENT_STATUS_LABELS } from '../labels'
 import type { PaymentStatus } from '../types'
 
-const VARIANTS = {
-  UNPAID: 'outline',
-  PARTIALLY_PAID: 'secondary',
-  PAID: 'default',
-  REFUND_DUE: 'destructive',
-} as const satisfies Record<PaymentStatus, 'default' | 'secondary' | 'outline' | 'destructive'>
+const STYLES: Record<PaymentStatus, StatusStyle> = {
+  UNPAID: { label: PAYMENT_STATUS_LABELS.UNPAID, tone: 'neutral', icon: CircleDashed },
+  PARTIALLY_PAID: { label: PAYMENT_STATUS_LABELS.PARTIALLY_PAID, tone: 'warning', icon: CircleDot },
+  PAID: { label: PAYMENT_STATUS_LABELS.PAID, tone: 'success', icon: CircleCheck },
+  REFUND_DUE: { label: PAYMENT_STATUS_LABELS.REFUND_DUE, tone: 'danger', icon: Undo2 },
+}
 
 export default function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
-  return <Badge variant={VARIANTS[status]}>{PAYMENT_STATUS_LABELS[status]}</Badge>
+  return <StatusBadge style={STYLES[status]} />
 }

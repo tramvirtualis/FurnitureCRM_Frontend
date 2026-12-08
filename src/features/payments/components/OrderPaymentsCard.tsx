@@ -92,8 +92,30 @@ function PaymentsContent({ summary }: { summary: OrderPayments }) {
             />
           </dl>
           {orderStatus !== 'CANCELLED' && (
-            <div className="bg-muted h-2 overflow-hidden rounded-full" aria-hidden>
-              <div className="bg-primary h-full rounded-full" style={{ width: `${percent}%` }} />
+            <div className="flex items-center gap-3">
+              {/* Rãnh là bậc nhạt của cùng màu với phần đã thu; thu đủ thì chuyển màu thành công */}
+              <div
+                role="progressbar"
+                aria-label="Tỷ lệ đã thu"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                className={cn(
+                  'h-2 flex-1 overflow-hidden rounded-full',
+                  status === 'PAID' ? 'bg-success/15' : 'bg-primary/15',
+                )}
+              >
+                <div
+                  className={cn(
+                    'h-full rounded-full transition-[width] duration-500',
+                    status === 'PAID' ? 'bg-success' : 'bg-primary',
+                  )}
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              <span className="text-muted-foreground w-10 text-right text-xs font-medium tabular-nums">
+                {percent}%
+              </span>
             </div>
           )}
         </div>
