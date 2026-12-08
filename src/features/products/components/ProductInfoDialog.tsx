@@ -24,8 +24,18 @@ import {
   type ProductInfoFormValues,
 } from '../schemas'
 import { PRODUCT_CATEGORIES, type Product } from '../types'
+import ProductSpecsFields from './ProductSpecsFields'
 
-const FIELDS = ['name', 'category', 'description'] as const
+const FIELDS = [
+  'name',
+  'category',
+  'description',
+  'widthCm',
+  'depthCm',
+  'heightCm',
+  'material',
+  'warrantyMonths',
+] as const
 const CATEGORY_OPTIONS = PRODUCT_CATEGORIES.map((value) => ({
   value,
   label: CATEGORY_LABELS[value],
@@ -37,7 +47,8 @@ type Props = {
   product: Product
 }
 
-// Sửa tên, loại, mô tả. Biến thể sửa riêng từng dòng ở trang chi tiết
+// Sửa tên, loại, mô tả, thông số. Biến thể sửa riêng từng dòng ở trang chi tiết.
+// Đổi loại mà biến thể không khớp bộ thuộc tính của loại mới thì backend từ chối, thông báo hiện ở cuối form
 export default function ProductInfoDialog({ open, onOpenChange, product }: Props) {
   const mutation = useUpdateProduct(product.id)
   const {
@@ -64,7 +75,7 @@ export default function ProductInfoDialog({ open, onOpenChange, product }: Props
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Sửa sản phẩm</DialogTitle>
           <DialogDescription>{product.name}</DialogDescription>
@@ -101,6 +112,7 @@ export default function ProductInfoDialog({ open, onOpenChange, product }: Props
               {...register('description')}
             />
           </FormField>
+          <ProductSpecsFields register={register} errors={errors} />
           {errors.root && (
             <p role="alert" className="text-destructive text-sm">
               {errors.root.message}

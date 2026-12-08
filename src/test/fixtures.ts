@@ -3,7 +3,14 @@ import type { CurrentUser, Role } from '@/features/auth'
 import type { Customer } from '@/features/customers'
 import type { InventoryItem, StockMovement, Warehouse } from '@/features/inventory'
 import type { Order, OrderSummary } from '@/features/orders'
-import type { Product, ProductSummary, ProductVariant } from '@/features/products'
+import {
+  PRODUCT_CATEGORIES,
+  type CategoryAttributes,
+  type Product,
+  type ProductAttribute,
+  type ProductSummary,
+  type ProductVariant,
+} from '@/features/products'
 import { useAuthStore } from '@/stores/authStore'
 import type { Page } from '@/types/api'
 
@@ -47,12 +54,21 @@ export function aCustomer(overrides: Partial<Customer> = {}): Customer {
   }
 }
 
+// Màu (id 1): Xám 101, Kem 102, Be 103 (ngừng dùng); Kích thước (id 2): 2m4 201, 2m8 202;
+// Chất liệu bọc (id 3): Vải bố 301
+const COLOR = { attributeId: 1, attributeName: 'Màu' }
+const SIZE = { attributeId: 2, attributeName: 'Kích thước' }
+
 export function aVariant(overrides: Partial<ProductVariant> = {}): ProductVariant {
   return {
     id: 11,
     sku: 'SF-ELBA-XAM',
-    name: 'Xám, dài 2m4',
+    name: 'Xám, 2m4',
     price: 12500000,
+    options: [
+      { ...COLOR, valueId: 101, value: 'Xám' },
+      { ...SIZE, valueId: 201, value: '2m4' },
+    ],
     createdAt: '2026-12-01T03:00:00Z',
     updatedAt: '2026-12-01T03:00:00Z',
     ...overrides,
@@ -65,14 +81,73 @@ export function aProduct(overrides: Partial<Product> = {}): Product {
     name: 'Sofa góc Elba',
     category: 'SOFA',
     description: 'Khung gỗ sồi, đệm mút D40',
+    widthCm: 240,
+    depthCm: 160,
+    heightCm: 85,
+    material: 'Khung gỗ dầu',
+    warrantyMonths: 24,
     variants: [
       aVariant(),
-      aVariant({ id: 12, sku: 'SF-ELBA-KEM', name: 'Kem, dài 2m4', price: 11000000 }),
+      aVariant({
+        id: 12,
+        sku: 'SF-ELBA-KEM',
+        name: 'Kem, 2m4',
+        price: 11000000,
+        options: [
+          { ...COLOR, valueId: 102, value: 'Kem' },
+          { ...SIZE, valueId: 201, value: '2m4' },
+        ],
+      }),
     ],
     createdAt: '2026-12-01T03:00:00Z',
     updatedAt: '2026-12-02T03:00:00Z',
     ...overrides,
   }
+}
+
+export function anAttribute(overrides: Partial<ProductAttribute> = {}): ProductAttribute {
+  return {
+    id: 1,
+    name: 'Màu',
+    values: [
+      { id: 101, value: 'Xám', active: true },
+      { id: 102, value: 'Kem', active: true },
+      { id: 103, value: 'Be', active: false },
+    ],
+    categories: ['SOFA'],
+    createdAt: '2026-12-01T03:00:00Z',
+    updatedAt: '2026-12-01T03:00:00Z',
+    ...overrides,
+  }
+}
+
+// Sofa: Màu, Kích thước bắt buộc, Chất liệu bọc không bắt buộc; các loại khác chưa có bộ
+export function categorySets(): CategoryAttributes[] {
+  const color = anAttribute()
+  return PRODUCT_CATEGORIES.map((category) => ({
+    category,
+    attributes:
+      category === 'SOFA'
+        ? [
+            { attributeId: 1, name: 'Màu', required: true, values: color.values },
+            {
+              attributeId: 2,
+              name: 'Kích thước',
+              required: true,
+              values: [
+                { id: 201, value: '2m4', active: true },
+                { id: 202, value: '2m8', active: true },
+              ],
+            },
+            {
+              attributeId: 3,
+              name: 'Chất liệu bọc',
+              required: false,
+              values: [{ id: 301, value: 'Vải bố', active: true }],
+            },
+          ]
+        : [],
+  }))
 }
 
 export function aProductSummary(overrides: Partial<ProductSummary> = {}): ProductSummary {

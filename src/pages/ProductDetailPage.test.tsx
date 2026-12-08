@@ -4,10 +4,12 @@ import {
   deleteProduct,
   deleteVariant,
   getProduct,
+  listCategoryAttributes,
   searchProducts,
+  updateProduct,
   updateVariant,
 } from '@/features/products/api'
-import { aProduct, aVariant, pageOf, signInAs } from '@/test/fixtures'
+import { aProduct, aVariant, categorySets, pageOf, signInAs } from '@/test/fixtures'
 import { problemError } from '@/test/problem'
 import { renderApp } from '@/test/renderApp'
 
@@ -19,31 +21,59 @@ describe('ProductDetailPage', () => {
     vi.resetAllMocks()
     vi.mocked(getProduct).mockResolvedValue(aProduct())
     vi.mocked(searchProducts).mockResolvedValue(pageOf([]))
+    vi.mocked(listCategoryAttributes).mockResolvedValue(categorySets())
   })
 
-  it('hiện mô tả và các biến thể; nhân viên thiết kế không có nút sửa', async () => {
+  it('hiện mô tả, thông số và các biến thể; nhân viên thiết kế không có nút sửa', async () => {
     signInAs('DESIGNER')
     renderApp('/products/1')
 
     expect(await screen.findByRole('heading', { name: /Sofa góc Elba/ })).toBeInTheDocument()
     expect(screen.getByText('Khung gỗ sồi, đệm mút D40')).toBeInTheDocument()
+    expect(screen.getByText('240 × 160 × 85 cm')).toBeInTheDocument()
+    expect(screen.getByText('24 tháng')).toBeInTheDocument()
     expect(screen.getByText('SF-ELBA-KEM')).toBeInTheDocument()
+    expect(screen.getByText('Kem, 2m4')).toBeInTheDocument()
     expect(screen.getByText(/^12\.500\.000/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Thêm biến thể' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Xóa biến thể/ })).not.toBeInTheDocument()
   })
 
-  it('thêm biến thể: báo trùng SKU ở ô SKU', async () => {
+  it('thêm biến thể cho loại có bộ thuộc tính: báo thiếu thuộc tính bắt buộc, không có ô tên', async () => {
     signInAs('MANAGER')
+    renderApp('/products/1')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Thêm biến thể' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText(/Màu/)).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/Chất liệu bọc/)).toBeInTheDocument()
+    expect(within(dialog).queryByLabelText(/Tên biến thể/)).not.toBeInTheDocument()
+    fireEvent.change(within(dialog).getByLabelText(/SKU/), { target: { value: 'SF-ELBA-BE' } })
+    fireEvent.change(within(dialog).getByLabelText(/Giá/), { target: { value: '12500000' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm biến thể' }))
+
+    expect(await within(dialog).findByText('Vui lòng chọn màu')).toBeInTheDocument()
+    expect(within(dialog).getByText('Vui lòng chọn kích thước')).toBeInTheDocument()
+    expect(addVariant).not.toHaveBeenCalled()
+  })
+
+  it('loại chưa có bộ thuộc tính: gõ tên tự do; báo trùng SKU ở ô SKU', async () => {
+    signInAs('MANAGER')
+    vi.mocked(getProduct).mockResolvedValue(
+      aProduct({
+        category: 'OTHER',
+        variants: [aVariant({ name: 'Vuông 45cm', options: [] })],
+      }),
+    )
     vi.mocked(addVariant).mockRejectedValue(problemError(409, 'PRODUCT_SKU_EXISTS'))
     renderApp('/products/1')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Thêm biến thể' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText(/SKU/), { target: { value: 'SF-ELBA-XAM' } })
-    fireEvent.change(within(dialog).getByLabelText(/Tên biến thể/), {
-      target: { value: 'Xám đậm' },
+    fireEvent.change(await within(dialog).findByLabelText(/Tên biến thể/), {
+      target: { value: 'Tròn 50cm' },
     })
     fireEvent.change(within(dialog).getByLabelText(/Giá/), { target: { value: '13 000 000' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm biến thể' }))
@@ -53,12 +83,13 @@ describe('ProductDetailPage', () => {
     ).toBeInTheDocument()
     expect(addVariant).toHaveBeenCalledWith(1, {
       sku: 'SF-ELBA-XAM',
-      name: 'Xám đậm',
+      name: 'Tròn 50cm',
       price: 13000000,
+      attributeValueIds: [],
     })
   })
 
-  it('sửa giá biến thể rồi tải lại sản phẩm', async () => {
+  it('sửa giá biến thể: giữ giá trị thuộc tính đang có, không gửi tên', async () => {
     signInAs('ADMIN')
     vi.mocked(updateVariant).mockResolvedValue(aVariant({ price: 12900000 }))
     renderApp('/products/1')
@@ -66,6 +97,7 @@ describe('ProductDetailPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Sửa biến thể SF-ELBA-XAM' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText(/Giá/)).toHaveValue('12500000')
+    expect(within(dialog).getByText('Xám, 2m4')).toBeInTheDocument()
     vi.mocked(getProduct).mockResolvedValue(aProduct({ variants: [aVariant({ price: 12900000 })] }))
     fireEvent.change(within(dialog).getByLabelText(/Giá/), { target: { value: '12900000' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
@@ -75,9 +107,50 @@ describe('ProductDetailPage', () => {
     expect(await screen.findByRole('cell', { name: /^12\.900\.000/ })).toBeInTheDocument()
     expect(updateVariant).toHaveBeenCalledWith(1, 11, {
       sku: 'SF-ELBA-XAM',
-      name: 'Xám, dài 2m4',
+      name: null,
       price: 12900000,
+      attributeValueIds: [101, 201],
     })
+  })
+
+  it('sửa thông số; đổi loại không khớp bộ thuộc tính thì hiện thông báo backend', async () => {
+    signInAs('ADMIN')
+    vi.mocked(updateProduct).mockRejectedValueOnce(
+      problemError(409, 'PRODUCT_CATEGORY_ATTRIBUTES_MISMATCH', {
+        detail: '2 biến thể chưa khớp bộ thuộc tính (ví dụ SF-ELBA-XAM).',
+      }),
+    )
+    vi.mocked(updateProduct).mockResolvedValueOnce(aProduct({ widthCm: 280 }))
+    renderApp('/products/1')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText(/Rộng/)).toHaveValue('240')
+    fireEvent.change(within(dialog).getByLabelText(/Rộng/), { target: { value: '0' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(await within(dialog).findByText('Từ 1 đến 10.000')).toBeInTheDocument()
+    expect(updateProduct).not.toHaveBeenCalled()
+
+    fireEvent.change(within(dialog).getByLabelText(/Rộng/), { target: { value: '280' } })
+    fireEvent.change(within(dialog).getByLabelText(/Bảo hành/), { target: { value: '' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('SF-ELBA-XAM')
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(vi.mocked(updateProduct).mock.lastCall).toEqual([
+      1,
+      {
+        name: 'Sofa góc Elba',
+        category: 'SOFA',
+        description: 'Khung gỗ sồi, đệm mút D40',
+        widthCm: 280,
+        depthCm: 160,
+        heightCm: 85,
+        material: 'Khung gỗ dầu',
+        warrantyMonths: null,
+      },
+    ])
   })
 
   it('báo lỗi khi xóa biến thể cuối cùng', async () => {

@@ -1,6 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { createProduct, getProduct, searchProducts } from '@/features/products/api'
-import { aProduct, aProductSummary, pageOf, signInAs } from '@/test/fixtures'
+import {
+  createProduct,
+  getProduct,
+  listCategoryAttributes,
+  searchProducts,
+} from '@/features/products/api'
+import { aProduct, aProductSummary, categorySets, pageOf, signInAs } from '@/test/fixtures'
 import { problemError } from '@/test/problem'
 import { renderApp } from '@/test/renderApp'
 
@@ -20,6 +25,7 @@ function fillVariant(dialog: HTMLElement, index: number, sku: string, name: stri
 describe('ProductsPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(listCategoryAttributes).mockResolvedValue(categorySets())
     vi.mocked(searchProducts).mockResolvedValue(
       pageOf([
         aProductSummary(),
@@ -57,8 +63,31 @@ describe('ProductsPage', () => {
     )
   })
 
-  it('thêm sản phẩm nhiều biến thể rồi mở trang chi tiết', async () => {
+  it('thêm sản phẩm cho loại có bộ thuộc tính: mỗi dòng báo thiếu thuộc tính bắt buộc', async () => {
     signInAs('MANAGER')
+    renderApp('/products')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Thêm sản phẩm' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText(/Tên sản phẩm/), {
+      target: { value: 'Sofa góc Elba' },
+    })
+    expect(await within(dialog).findByLabelText(/Kích thước/)).toBeInTheDocument()
+    expect(within(dialog).queryByLabelText(/Tên biến thể/)).not.toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm biến thể' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm sản phẩm' }))
+
+    expect(await within(dialog).findAllByText('Vui lòng chọn màu')).toHaveLength(2)
+    expect(within(dialog).getAllByText('Vui lòng chọn kích thước')).toHaveLength(2)
+    expect(createProduct).not.toHaveBeenCalled()
+  })
+
+  it('thêm sản phẩm kèm thông số, loại chưa có bộ thuộc tính thì gõ tên biến thể', async () => {
+    signInAs('MANAGER')
+    // Không loại nào có bộ thuộc tính
+    vi.mocked(listCategoryAttributes).mockResolvedValue(
+      categorySets().map((set) => ({ ...set, attributes: [] })),
+    )
     vi.mocked(createProduct).mockResolvedValue(aProduct({ id: 7 }))
     vi.mocked(getProduct).mockResolvedValue(aProduct({ id: 7 }))
     const { router } = renderApp('/products')
@@ -68,11 +97,14 @@ describe('ProductsPage', () => {
     fireEvent.change(within(dialog).getByLabelText(/Tên sản phẩm/), {
       target: { value: 'Sofa góc Elba' },
     })
-    fillVariant(dialog, 0, 'sf-elba-xam', 'Xám, dài 2m4', '12.500.000')
+    fireEvent.change(within(dialog).getByLabelText(/Rộng/), { target: { value: '240' } })
+    fireEvent.change(within(dialog).getByLabelText(/Bảo hành/), { target: { value: '24' } })
+    await within(dialog).findByLabelText(/Tên biến thể/)
+    fillVariant(dialog, 0, 'sf-elba-xam', 'Xám', '12.500.000')
     expect(within(dialog).getByText(/^12\.500\.000/)).toBeInTheDocument()
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm biến thể' }))
-    fillVariant(dialog, 1, 'SF-ELBA-XAM', 'Kem, dài 2m4', '11000000')
+    fillVariant(dialog, 1, 'SF-ELBA-XAM', 'Kem', '11000000')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm sản phẩm' }))
 
     // Trùng SKU ngay trong form: báo ở dòng sau, chưa gọi API
@@ -89,15 +121,23 @@ describe('ProductsPage', () => {
       name: 'Sofa góc Elba',
       category: 'SOFA',
       description: null,
+      widthCm: 240,
+      depthCm: null,
+      heightCm: null,
+      material: null,
+      warrantyMonths: 24,
       variants: [
-        { sku: 'sf-elba-xam', name: 'Xám, dài 2m4', price: 12500000 },
-        { sku: 'SF-ELBA-KEM', name: 'Kem, dài 2m4', price: 11000000 },
+        { sku: 'sf-elba-xam', name: 'Xám', price: 12500000, attributeValueIds: [] },
+        { sku: 'SF-ELBA-KEM', name: 'Kem', price: 11000000, attributeValueIds: [] },
       ],
     })
   })
 
   it('gắn lỗi backend vào đúng ô của dòng biến thể', async () => {
     signInAs('ADMIN')
+    vi.mocked(listCategoryAttributes).mockResolvedValue(
+      categorySets().map((set) => ({ ...set, attributes: [] })),
+    )
     vi.mocked(createProduct).mockRejectedValue(
       problemError(400, 'VALIDATION_FAILED', {
         errors: [{ field: 'variants[0].price', message: 'phải lớn hơn hoặc bằng 0' }],
