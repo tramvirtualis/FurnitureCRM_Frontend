@@ -62,6 +62,11 @@ Code dùng chung: `components/ui` (shadcn), `components/common` (LoadingState, E
 - Không tự tính tổng tiền để gửi lên backend; backend là nơi tính.
 - Danh sách **luôn phân trang theo API** (`page`, `size`, tối đa 100), không tải hết rồi lọc ở trình duyệt.
 - Component giao diện cơ bản lấy từ shadcn (`npx shadcn@latest add <ten>`), không tự viết lại.
+- **Màu chỉ dùng tên theo ý nghĩa** (`bg-primary`, `text-heading`, `bg-success-soft`...) khai báo ở `src/styles/tokens.css`.
+  Không dùng màu Tailwind mặc định (`text-green-700`), mã hex hay `var(--brand-*)` trong component;
+  `src/theme/tokens.test.ts` sẽ báo lỗi. Thiếu ý nghĩa nào thì thêm biến vào `tokens.css` (cả khối `.dark`) và `index.css`.
+- Thêm theme: tạo `src/styles/themes/<ten>.css` chỉ khai báo `--brand-50…900` và `--neutral-0…950`,
+  import trong `index.css`, thêm vào `src/theme/themes.ts`. Theme và chế độ sáng/tối lưu ở `stores/uiStore.ts`.
 
 ## 7. Test
 

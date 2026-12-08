@@ -1,94 +1,72 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Menu } from 'lucide-react'
+import { useState } from 'react'
+import { Outlet } from 'react-router'
+import BrandMark from '@/components/brand/BrandMark'
 import { Button } from '@/components/ui/button'
-import { ROLE_LABELS, useCurrentUser, useLogout, type Role } from '@/features/auth'
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
+import { useCurrentUser } from '@/features/auth'
+import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
-
-// `roles`: chỉ hiện với các vai trò này (không có là ai cũng thấy)
-type NavItem = { label: string; to?: string; roles?: readonly Role[] }
-
-// Mục chưa có `to` là tính năng chưa làm, hiện mờ để thấy trước bố cục
-const NAV_ITEMS: NavItem[] = [
-  { label: 'Tổng quan', to: '/' },
-  { label: 'Khách hàng', to: '/customers' },
-  { label: 'Dự án' },
-  { label: 'Báo giá' },
-  { label: 'Đơn hàng', to: '/orders', roles: ['ADMIN', 'MANAGER', 'SALE'] },
-  { label: 'Sản phẩm', to: '/products' },
-  { label: 'Tồn kho', to: '/inventory' },
-  { label: 'Kho', to: '/warehouses', roles: ['ADMIN', 'MANAGER'] },
-  { label: 'Nhân viên', to: '/users', roles: ['ADMIN', 'MANAGER'] },
-  { label: 'Nhóm', to: '/teams', roles: ['ADMIN', 'MANAGER'] },
-]
+import { useUiStore } from '@/stores/uiStore'
+import AppSidebar from './AppSidebar'
 
 export default function AppLayout() {
   const { data: user } = useCurrentUser()
-  const logout = useLogout()
-  const navItems = NAV_ITEMS.filter(
-    (item) => !item.roles || (user && item.roles.includes(user.role)),
-  )
+  const [menuOpen, setMenuOpen] = useState(false)
+  const collapsed = useUiStore((state) => state.sidebarCollapsed)
+  const toggleSidebar = useUiStore((state) => state.toggleSidebar)
 
   return (
-    <div className="bg-muted/30 flex min-h-screen">
-      <aside className="bg-background hidden w-60 shrink-0 border-r md:block">
-        <div className="flex h-14 items-center border-b px-5 font-semibold">Furniture CRM</div>
-        <nav className="flex flex-col gap-1 p-3">
-          {navItems.map((item) =>
-            item.to ? (
-              <NavLink
-                key={item.label}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) =>
-                  cn(
-                    'hover:bg-muted rounded-md px-3 py-2 text-sm transition-colors',
-                    isActive && 'bg-muted font-medium',
-                  )
-                }
-              >
-                {item.label}
-              </NavLink>
-            ) : (
-              <span
-                key={item.label}
-                className="text-muted-foreground flex items-center justify-between rounded-md px-3 py-2 text-sm"
-              >
-                {item.label}
-                <span className="text-xs">Sắp có</span>
-              </span>
-            ),
-          )}
-        </nav>
+    <div className="flex min-h-screen">
+      <aside
+        className={cn(
+          'sticky top-0 hidden h-screen shrink-0 transition-[width] duration-200 md:block',
+          collapsed ? 'w-[4.5rem]' : 'w-64',
+        )}
+      >
+        <AppSidebar user={user} collapsed={collapsed} onToggle={toggleSidebar} />
       </aside>
 
+      {/* Điện thoại, máy tính bảng dọc: thanh bên thành menu trượt */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="w-72 gap-0 border-none p-0 md:hidden">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <SheetDescription className="sr-only">Chọn màn hình cần mở</SheetDescription>
+          <AppSidebar user={user} onNavigate={() => setMenuOpen(false)} />
+        </SheetContent>
+      </Sheet>
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="bg-background flex h-14 items-center justify-between border-b px-4 md:px-6">
-          <span className="font-semibold md:hidden">Furniture CRM</span>
-          <div className="ml-auto flex items-center gap-3 text-sm">
-            {user && (
-              <Link
-                to="/account"
-                className="hover:bg-muted rounded-md px-2 py-1 text-right leading-tight"
-              >
-                <span className="block font-medium">{user.fullName}</span>
-                <span className="text-muted-foreground block text-xs">
-                  {ROLE_LABELS[user.role]}
-                </span>
-              </Link>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => logout.mutate()}
-              disabled={logout.isPending}
-            >
-              Đăng xuất
-            </Button>
-          </div>
+        <header className="bg-background/85 sticky top-0 z-20 flex h-16 items-center gap-3 border-b px-4 backdrop-blur md:px-8">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label="Mở menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu />
+          </Button>
+          <BrandMark className="md:hidden" />
+          {user && (
+            <p className="font-display text-heading hidden text-xl font-semibold md:block">
+              Xin chào, {givenNameOf(user.fullName)}!
+            </p>
+          )}
+          <p className="text-muted-foreground ml-auto hidden text-sm sm:block">
+            {formatDateTime(new Date().toISOString(), 'DD/MM/YYYY')}
+          </p>
         </header>
-        <main className="flex-1 p-4 md:p-6">
+        <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 md:p-8">
           <Outlet />
         </main>
       </div>
     </div>
   )
+}
+
+// Người Việt gọi theo tên (chữ cuối): "Nguyễn Thị Lan" → "Lan"
+function givenNameOf(fullName: string) {
+  const words = fullName.trim().split(/\s+/)
+  return words[words.length - 1] ?? fullName
 }

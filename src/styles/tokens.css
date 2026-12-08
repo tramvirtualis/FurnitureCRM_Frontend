@@ -1,0 +1,114 @@
+/*
+ * Màu theo ý nghĩa, suy ra từ hai dải gốc của theme đang chọn (--brand-*, --neutral-*).
+ * Component CHỈ dùng các tên ở đây (qua class Tailwind như bg-primary, text-heading),
+ * không gọi thẳng dải gốc; nhờ vậy đổi theme hay bật chế độ tối không phải sửa component.
+ */
+:root {
+  --radius: 0.5rem;
+
+  /* Bề mặt và chữ */
+  --background: var(--neutral-100);
+  --foreground: var(--neutral-800);
+  --heading: var(--brand-700);
+  --card: var(--neutral-0);
+  --card-foreground: var(--neutral-800);
+  --popover: var(--neutral-0);
+  --popover-foreground: var(--neutral-800);
+  --muted: var(--neutral-200);
+  /* Đậm đủ để đạt tương phản 4.5:1 trên nền và trên thẻ */
+  --muted-foreground: var(--neutral-600);
+  --border: var(--neutral-300);
+  --input: var(--neutral-300);
+  --ring: var(--brand-400);
+  --shadow-color: color-mix(in oklab, var(--neutral-900) 7%, transparent);
+
+  /* Hành động và nhấn */
+  --primary: var(--brand-600);
+  --primary-foreground: var(--neutral-0);
+  --secondary: var(--neutral-200);
+  --secondary-foreground: var(--brand-800);
+  --accent: var(--brand-50);
+  --accent-foreground: var(--brand-800);
+  /* Nền nhạt có icon màu thương hiệu: trạng thái rỗng, nhãn nhẹ */
+  --brand-soft: var(--brand-50);
+  --brand-soft-foreground: var(--brand-500);
+  --avatar: var(--brand-100);
+  --avatar-foreground: var(--brand-800);
+
+  /* Trạng thái: giữ cố định giữa các theme để người dùng không phải học lại ý nghĩa màu */
+  --destructive: #c2413a;
+  --success: #2e7f6e;
+  --success-soft: #e1f2ec;
+  --warning: #9a6512;
+  --warning-soft: #f6e9cc;
+
+  /* Biểu đồ và hình minh họa: các bậc của dải thương hiệu */
+  --chart-1: var(--brand-200);
+  --chart-2: var(--brand-300);
+  --chart-3: var(--brand-400);
+  --chart-4: var(--brand-600);
+  --chart-5: var(--brand-800);
+  --illustration-1: var(--brand-100);
+  --illustration-2: var(--brand-200);
+  --illustration-3: var(--brand-300);
+  --illustration-4: var(--brand-500);
+  --illustration-5: var(--brand-700);
+  --logo: var(--brand-900);
+  --logo-accent: var(--brand-200);
+  --logo-accent-2: var(--brand-400);
+
+  /* Thanh bên */
+  --sidebar: var(--brand-800);
+  --sidebar-foreground: var(--neutral-300);
+  --sidebar-primary: var(--brand-200);
+  --sidebar-primary-foreground: var(--brand-900);
+  --sidebar-accent: color-mix(in oklab, var(--brand-800), white 8%);
+  --sidebar-accent-foreground: var(--neutral-50);
+  --sidebar-border: color-mix(in oklab, var(--brand-800), white 12%);
+  --sidebar-ring: var(--brand-300);
+  /* Tab đang mở phải trùng màu nền nội dung để trông như nối liền */
+  --sidebar-tab: var(--background);
+  --sidebar-tab-foreground: var(--heading);
+}
+
+.dark {
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-100);
+  --heading: var(--brand-200);
+  --card: var(--neutral-900);
+  --card-foreground: var(--neutral-100);
+  --popover: var(--neutral-900);
+  --popover-foreground: var(--neutral-100);
+  --muted: color-mix(in oklab, var(--neutral-900), white 5%);
+  --muted-foreground: var(--neutral-400);
+  --border: color-mix(in oklab, var(--neutral-900), white 12%);
+  --input: color-mix(in oklab, var(--neutral-900), white 16%);
+  --ring: var(--brand-300);
+  --shadow-color: color-mix(in oklab, black 30%, transparent);
+
+  --primary: var(--brand-300);
+  --primary-foreground: var(--brand-900);
+  --secondary: color-mix(in oklab, var(--neutral-900), white 8%);
+  --secondary-foreground: var(--neutral-100);
+  --accent: color-mix(in oklab, var(--brand-900), white 8%);
+  --accent-foreground: var(--neutral-100);
+  --brand-soft: color-mix(in oklab, var(--brand-900), white 6%);
+  --brand-soft-foreground: var(--brand-200);
+  --avatar: var(--brand-700);
+  --avatar-foreground: var(--brand-50);
+
+  --destructive: #e0726b;
+  --success: #7cc8b6;
+  --success-soft: #173a3a;
+  --warning: #e3b15c;
+  --warning-soft: #3a3020;
+
+  --chart-4: var(--brand-500);
+  --chart-5: var(--brand-600);
+  --logo: var(--brand-800);
+
+  --sidebar: color-mix(in oklab, var(--neutral-950), black 30%);
+  --sidebar-foreground: var(--neutral-400);
+  --sidebar-accent: color-mix(in oklab, var(--neutral-950), white 6%);
+  --sidebar-border: color-mix(in oklab, var(--neutral-950), white 8%);
+}

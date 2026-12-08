@@ -1,0 +1,37 @@
+/*
+ * Theme "Ridge": các lớp núi từ xanh bạc hà tới xanh navy, nền xám xanh.
+ *
+ * Một theme chỉ khai báo hai dải màu gốc, đủ bậc như dưới đây:
+ *   --brand-50…900   màu thương hiệu, nhạt → đậm
+ *   --neutral-0…950  xám cho nền, chữ, đường viền, sáng → tối
+ * Màu theo ý nghĩa (primary, heading, sidebar...) và chế độ tối tự suy ra trong tokens.css.
+ * Cần khác biệt hơn thì ghi đè thêm biến ý nghĩa hoặc --radius, --font-* ngay trong khối này.
+ *
+ * :root để app có màu ngay cả khi chưa gắn data-theme (test, lần tải đầu).
+ */
+:root,
+[data-theme='ridge'] {
+  --brand-50: #e3f3ef;
+  --brand-100: #c3e6dd;
+  --brand-200: #95d1c9;
+  --brand-300: #67b8c6;
+  --brand-400: #3f9cbb;
+  --brand-500: #2f7fae;
+  --brand-600: #2a6a9c;
+  --brand-700: #24507f;
+  --brand-800: #1c3d63;
+  --brand-900: #142c49;
+
+  --neutral-0: #fbfcfd;
+  --neutral-50: #f1f4f7;
+  --neutral-100: #e8ecf1;
+  --neutral-200: #dde5ec;
+  --neutral-300: #d2dae3;
+  --neutral-400: #a9b6c4;
+  --neutral-500: #7d8ea1;
+  --neutral-600: #586a7e;
+  --neutral-700: #3c4f66;
+  --neutral-800: #1f3550;
+  --neutral-900: #15283f;
+  --neutral-950: #0d1a2b;
+}

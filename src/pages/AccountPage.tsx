@@ -134,7 +134,7 @@ export default function AccountPage() {
                 </p>
               )}
               {changed && (
-                <p role="status" className="text-sm text-green-700 dark:text-green-400">
+                <p role="status" className="text-success text-sm">
                   Đã đổi mật khẩu.
                 </p>
               )}
