@@ -3,6 +3,7 @@ import type { CurrentUser, Role } from '@/features/auth'
 import type { Customer } from '@/features/customers'
 import type { InventoryItem, StockMovement, Warehouse } from '@/features/inventory'
 import type { Order, OrderSummary } from '@/features/orders'
+import type { OrderPayments, Payment } from '@/features/payments'
 import {
   PRODUCT_CATEGORIES,
   type CategoryAttributes,
@@ -280,6 +281,41 @@ export function anOrderSummary(overrides: Partial<OrderSummary> = {}): OrderSumm
     total: 27500000,
     createdAt: '2026-12-01T03:00:00Z',
     updatedAt: '2026-12-01T03:00:00Z',
+    ...overrides,
+  }
+}
+
+export function aPayment(overrides: Partial<Payment> = {}): Payment {
+  return {
+    id: 1,
+    type: 'RECEIPT',
+    method: 'BANK_TRANSFER',
+    amount: 10000000,
+    paidAt: '2026-12-02T03:00:00Z',
+    reference: 'FT2612020001',
+    note: 'Cọc',
+    createdById: 3,
+    createdByName: 'Sale A1',
+    createdAt: '2026-12-02T03:05:00Z',
+    voided: false,
+    voidReason: null,
+    voidedAt: null,
+    voidedByName: null,
+    ...overrides,
+  }
+}
+
+// Mặc định: đơn đã xác nhận, đã cọc 10 triệu trên tổng 27,5 triệu
+export function anOrderPayments(overrides: Partial<OrderPayments> = {}): OrderPayments {
+  return {
+    orderId: 1,
+    orderCode: 'DH000001',
+    orderStatus: 'CONFIRMED',
+    total: 27500000,
+    paid: 10000000,
+    remaining: 17500000,
+    status: 'PARTIALLY_PAID',
+    payments: [aPayment()],
     ...overrides,
   }
 }
