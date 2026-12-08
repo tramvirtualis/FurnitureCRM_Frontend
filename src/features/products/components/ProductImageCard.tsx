@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { getProblemDetail } from '@/lib/apiClient'
 import { cn } from '@/lib/utils'
 import { useRemoveProductImage, useUploadProductImage } from '../hooks'
+import { PRODUCT_IMAGE_INPUT_ID } from '../completeness'
 import { checkImageFile, IMAGE_ACCEPT, MAX_IMAGE_MB } from '../schemas'
 import type { Product } from '../types'
 import ProductImage from './ProductImage'
@@ -100,6 +101,7 @@ export default function ProductImageCard({ product, canEdit }: Props) {
               )}
               <input
                 ref={inputRef}
+                id={PRODUCT_IMAGE_INPUT_ID}
                 type="file"
                 accept={IMAGE_ACCEPT}
                 aria-label="Chọn file ảnh"

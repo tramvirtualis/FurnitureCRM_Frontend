@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import {
   cancelOrder,
   confirmOrder,
@@ -8,7 +14,13 @@ import {
   searchOrders,
   updateOrder,
 } from './api'
-import type { Order, OrderRequest, OrderSearchParams } from './types'
+import {
+  ORDER_STATUSES,
+  type Order,
+  type OrderRequest,
+  type OrderSearchParams,
+  type OrderStatus,
+} from './types'
 
 export const orderKeys = {
   all: ['orders'] as const,
@@ -22,6 +34,26 @@ export function useOrders(params: OrderSearchParams) {
     queryKey: orderKeys.list(params),
     queryFn: () => searchOrders(params),
     placeholderData: keepPreviousData,
+  })
+}
+
+// Số đơn mỗi trạng thái (cùng bộ lọc khách). Mỗi trạng thái một request size=1 lấy totalElements:
+// backend vẫn áp phạm vi xem của từng người, không phải tải hết đơn về trình duyệt.
+// Khóa nằm dưới lists() nên lưu, xác nhận, giao, hủy đơn đều làm mới số đếm
+export function useOrderStatusCounts(customerId?: number) {
+  return useQueries({
+    queries: ORDER_STATUSES.map((status) => ({
+      queryKey: [...orderKeys.lists(), 'count', { status, customerId }] as const,
+      queryFn: () => searchOrders({ status, customerId, page: 0, size: 1 }),
+      select: (page: { totalElements: number }) => page.totalElements,
+    })),
+    combine: (results) => ({
+      counts: Object.fromEntries(
+        ORDER_STATUSES.map((status, index) => [status, results[index]?.data ?? 0]),
+      ) as Record<OrderStatus, number>,
+      isPending: results.some((result) => result.isPending),
+      isError: results.some((result) => result.isError),
+    }),
   })
 }
 

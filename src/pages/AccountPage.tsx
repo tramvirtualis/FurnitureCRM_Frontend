@@ -32,6 +32,7 @@ export default function AccountPage() {
     setError,
     formState: { errors },
   } = useForm<ChangePasswordForm>({
+    mode: 'onTouched',
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
   })

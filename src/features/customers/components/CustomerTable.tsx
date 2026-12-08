@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import InitialsAvatar from '@/components/common/InitialsAvatar'
 import {
   Table,
   TableBody,
@@ -28,21 +29,28 @@ export default function CustomerTable({ customers }: { customers: Customer[] }) 
       <TableBody>
         {customers.map((customer) => (
           <TableRow key={customer.id}>
-            <TableCell className="font-medium">
-              <Link to={`/customers/${customer.id}`} className="hover:underline">
-                {customer.fullName}
-              </Link>
-              {customer.email && (
-                <div className="text-muted-foreground text-xs font-normal">{customer.email}</div>
-              )}
+            <TableCell>
+              <div className="flex items-center gap-2.5">
+                <InitialsAvatar name={customer.fullName} />
+                <div className="min-w-0">
+                  <Link to={`/customers/${customer.id}`} className="font-medium hover:underline">
+                    {customer.fullName}
+                  </Link>
+                  {customer.email && (
+                    <div className="text-muted-foreground truncate text-xs">{customer.email}</div>
+                  )}
+                </div>
+              </div>
             </TableCell>
             <TableCell className="tabular-nums">{customer.phone}</TableCell>
-            <TableCell>{SOURCE_LABELS[customer.source]}</TableCell>
+            <TableCell className="text-muted-foreground">
+              {SOURCE_LABELS[customer.source]}
+            </TableCell>
             <TableCell>
               <CustomerStatusBadge status={customer.status} />
             </TableCell>
             <TableCell>
-              {customer.ownerName ?? <span className="text-muted-foreground">Chưa chia</span>}
+              {customer.ownerName ?? <span className="text-warning text-sm">Chưa chia</span>}
             </TableCell>
             <TableCell className="text-muted-foreground text-right tabular-nums">
               {formatDateTime(customer.createdAt, 'DD/MM/YYYY')}

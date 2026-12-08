@@ -110,6 +110,7 @@ export default function StockMovementDialog({ action, onClose, item }: Props) {
     setError,
     formState: { errors },
   } = useForm<StockFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(stockFormSchema),
     defaultValues: toForm(current, item),
   })

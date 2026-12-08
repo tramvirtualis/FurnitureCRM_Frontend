@@ -61,6 +61,7 @@ export default function OrderForm({
     setValue,
     formState: { errors },
   } = useForm<OrderFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(orderFormSchema),
     defaultValues,
   })
@@ -220,7 +221,10 @@ export default function OrderForm({
             variant="outline"
             size="sm"
             className="self-start"
-            onClick={() => append(emptyLine)}
+            // Dòng mới lấy kho của dòng cuối: đơn thường xuất cùng một kho
+            onClick={() =>
+              append({ ...emptyLine, warehouseId: lines[lines.length - 1]?.warehouseId ?? '' })
+            }
           >
             <Plus />
             Thêm dòng

@@ -2,10 +2,8 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import EmptyState from '@/components/common/EmptyState'
-import ErrorState from '@/components/common/ErrorState'
-import LoadingState from '@/components/common/LoadingState'
+import PagedList from '@/components/common/PagedList'
 import PageHeader from '@/components/common/PageHeader'
-import PaginationBar from '@/components/common/PaginationBar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -13,11 +11,12 @@ import {
   CUSTOMER_STATUSES,
   CustomerFilters,
   CustomerFormDialog,
+  CustomerStatusOverview,
   CustomerTable,
   useCustomers,
+  useCustomerStatusCounts,
 } from '@/features/customers'
 import { useSearchInput, useUrlFilters } from '@/hooks/useUrlFilters'
-import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
 
@@ -33,13 +32,14 @@ export default function CustomersPage() {
   const search = useSearchInput(q, (value) => filters.update({ q: value || undefined }))
   const [creating, setCreating] = useState(false)
 
-  const { data, isPending, isError, isPlaceholderData, refetch } = useCustomers({
+  const query = useCustomers({
     q: q || undefined,
     source,
     status,
     page: filters.page,
     size: PAGE_SIZE,
   })
+  const overview = useCustomerStatusCounts({ q: q || undefined, source })
 
   const clearFilters = () => {
     search.reset()
@@ -60,54 +60,54 @@ export default function CustomersPage() {
         }
       />
 
+      {/* Số đếm lỗi thì bỏ qua phần tổng quan, danh sách vẫn dùng được */}
+      {!overview.isPending && !overview.isError && (
+        <Card>
+          <CardContent>
+            <CustomerStatusOverview
+              counts={overview.counts}
+              selected={status}
+              onSelect={(next) => filters.update({ status: next })}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardContent className="flex flex-col gap-4">
           <CustomerFilters
             keyword={search.keyword}
             source={source}
-            status={status}
             onKeywordChange={search.change}
             onSourceChange={(value) => filters.update({ source: value })}
-            onStatusChange={(value) => filters.update({ status: value })}
           />
 
-          {isPending ? (
-            <LoadingState label="Đang tải danh sách khách hàng..." />
-          ) : isError ? (
-            <ErrorState
-              message="Không tải được danh sách khách hàng."
-              onRetry={() => void refetch()}
-            />
-          ) : data.content.length === 0 ? (
-            hasFilters ? (
-              <EmptyState
-                title="Không có khách hàng phù hợp"
-                description="Thử đổi từ khóa hoặc bộ lọc."
-                action={
-                  <Button variant="outline" size="sm" onClick={clearFilters}>
-                    Xóa bộ lọc
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyState
-                title="Chưa có khách hàng nào"
-                description="Thêm khách đầu tiên để bắt đầu chăm sóc."
-              />
-            )
-          ) : (
-            <>
-              <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
-                <CustomerTable customers={data.content} />
-              </div>
-              <PaginationBar
-                page={data.number}
-                totalPages={data.totalPages}
-                totalElements={data.totalElements}
-                onPageChange={filters.setPage}
-              />
-            </>
-          )}
+          <PagedList
+            query={query}
+            loadingLabel="Đang tải danh sách khách hàng..."
+            errorMessage="Không tải được danh sách khách hàng."
+            onPageChange={filters.setPage}
+            empty={
+              hasFilters ? (
+                <EmptyState
+                  title="Không có khách hàng phù hợp"
+                  description="Thử đổi từ khóa hoặc bộ lọc."
+                  action={
+                    <Button variant="outline" size="sm" onClick={clearFilters}>
+                      Xóa bộ lọc
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  title="Chưa có khách hàng nào"
+                  description="Thêm khách đầu tiên để bắt đầu chăm sóc."
+                />
+              )
+            }
+          >
+            {(customers) => <CustomerTable customers={customers} />}
+          </PagedList>
         </CardContent>
       </Card>
 

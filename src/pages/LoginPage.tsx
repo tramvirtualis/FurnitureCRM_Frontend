@@ -36,6 +36,7 @@ export default function LoginPage() {
     setError,
     formState: { errors },
   } = useForm<LoginForm>({
+    mode: 'onTouched',
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   })

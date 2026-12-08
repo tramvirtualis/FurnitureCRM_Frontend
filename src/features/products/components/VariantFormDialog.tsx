@@ -63,6 +63,7 @@ export default function VariantFormDialog({
     setError,
     formState: { errors },
   } = useForm<VariantFormValues>({
+    mode: 'onTouched',
     resolver,
     defaultValues: toVariantForm(variant, attributes),
   })

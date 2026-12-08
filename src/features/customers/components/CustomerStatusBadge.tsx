@@ -1,13 +1,14 @@
-import { Badge } from '@/components/ui/badge'
+import { CircleOff, Sparkles, UserCheck } from 'lucide-react'
+import StatusBadge, { type StatusStyle } from '@/components/common/StatusBadge'
 import { STATUS_LABELS } from '../labels'
 import type { CustomerStatus } from '../types'
 
-const VARIANTS = {
-  LEAD: 'secondary',
-  CUSTOMER: 'default',
-  INACTIVE: 'outline',
-} as const satisfies Record<CustomerStatus, 'default' | 'secondary' | 'outline'>
+const STYLES: Record<CustomerStatus, StatusStyle> = {
+  LEAD: { label: STATUS_LABELS.LEAD, tone: 'info', icon: Sparkles },
+  CUSTOMER: { label: STATUS_LABELS.CUSTOMER, tone: 'success', icon: UserCheck },
+  INACTIVE: { label: STATUS_LABELS.INACTIVE, tone: 'muted', icon: CircleOff },
+}
 
 export default function CustomerStatusBadge({ status }: { status: CustomerStatus }) {
-  return <Badge variant={VARIANTS[status]}>{STATUS_LABELS[status]}</Badge>
+  return <StatusBadge style={STYLES[status]} />
 }

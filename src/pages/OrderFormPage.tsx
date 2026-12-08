@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import EmptyState from '@/components/common/EmptyState'
 import ErrorState from '@/components/common/ErrorState'
 import LoadingState from '@/components/common/LoadingState'
@@ -30,6 +30,8 @@ export default function OrderFormPage() {
     error,
     refetch,
   } = useOrder(orderId ?? 0, isEdit && validId)
+  // Mở từ trang khách ("Tạo đơn") thì khách được chọn sẵn
+  const presetCustomer = presetCustomerOf(useLocation().state)
   const create = useCreateOrder()
   const update = useUpdateOrder(orderId ?? 0)
 
@@ -83,7 +85,7 @@ export default function OrderFormPage() {
       />
       <OrderForm
         key={order?.updatedAt ?? 'new'}
-        defaultValues={order ? toOrderForm(order) : emptyOrderForm()}
+        defaultValues={order ? toOrderForm(order) : emptyOrderForm(presetCustomer)}
         submitLabel={isEdit ? 'Lưu thay đổi' : 'Tạo đơn nháp'}
         pending={mutation.isPending}
         onCancel={() => navigate(backTo)}
@@ -96,4 +98,20 @@ export default function OrderFormPage() {
       />
     </div>
   )
+}
+
+function presetCustomerOf(state: unknown): { id: number; label: string } | undefined {
+  if (typeof state !== 'object' || state === null || !('customer' in state)) return undefined
+  const customer: unknown = state.customer
+  if (
+    typeof customer === 'object' &&
+    customer !== null &&
+    'id' in customer &&
+    typeof customer.id === 'number' &&
+    'label' in customer &&
+    typeof customer.label === 'string'
+  ) {
+    return { id: customer.id, label: customer.label }
+  }
+  return undefined
 }

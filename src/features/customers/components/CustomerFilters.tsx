@@ -7,33 +7,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { SOURCE_LABELS, STATUS_LABELS } from '../labels'
-import {
-  CUSTOMER_SOURCES,
-  CUSTOMER_STATUSES,
-  type CustomerSource,
-  type CustomerStatus,
-} from '../types'
+import { SOURCE_LABELS } from '../labels'
+import { CUSTOMER_SOURCES, type CustomerSource } from '../types'
 
 // Radix Select không nhận giá trị rỗng nên dùng một giá trị riêng cho "Tất cả"
 const ALL = 'ALL'
 
+// Lọc theo trạng thái nằm ở thanh phân bổ phía trên (CustomerStatusOverview)
 type Props = {
   keyword: string
   source: CustomerSource | undefined
-  status: CustomerStatus | undefined
   onKeywordChange: (keyword: string) => void
   onSourceChange: (source: CustomerSource | undefined) => void
-  onStatusChange: (status: CustomerStatus | undefined) => void
 }
 
 export default function CustomerFilters({
   keyword,
   source,
-  status,
   onKeywordChange,
   onSourceChange,
-  onStatusChange,
 }: Props) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
@@ -62,24 +54,6 @@ export default function CustomerFilters({
           {CUSTOMER_SOURCES.map((value) => (
             <SelectItem key={value} value={value}>
               {SOURCE_LABELS[value]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select
-        value={status ?? ALL}
-        onValueChange={(value) =>
-          onStatusChange(value === ALL ? undefined : (value as CustomerStatus))
-        }
-      >
-        <SelectTrigger aria-label="Lọc theo trạng thái" className="sm:w-48">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL}>Mọi trạng thái</SelectItem>
-          {CUSTOMER_STATUSES.map((value) => (
-            <SelectItem key={value} value={value}>
-              {STATUS_LABELS[value]}
             </SelectItem>
           ))}
         </SelectContent>

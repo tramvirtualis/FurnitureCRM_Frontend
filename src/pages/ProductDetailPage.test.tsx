@@ -266,4 +266,29 @@ describe('ProductDetailPage', () => {
       expect(screen.queryByRole('img', { name: 'Sofa góc Elba' })).not.toBeInTheDocument()
     })
   })
+
+  describe('hồ sơ sản phẩm', () => {
+    it('thiếu ảnh thì nhắc thêm ảnh; người không được sửa chỉ xem danh sách', async () => {
+      signInAs('DESIGNER')
+      renderApp('/products/1')
+
+      const profile = await screen.findByRole('region', { name: 'Hồ sơ sản phẩm' })
+      expect(within(profile).getByText('6/7 mục')).toBeInTheDocument()
+      expect(within(profile).getByText('Ảnh sản phẩm')).toBeInTheDocument()
+      expect(within(profile).queryByRole('button')).not.toBeInTheDocument()
+    })
+
+    it('bấm Thêm mô tả mở form sửa ở đúng ô mô tả', async () => {
+      signInAs('MANAGER')
+      vi.mocked(getProduct).mockResolvedValue(aProduct({ description: null }))
+      renderApp('/products/1')
+
+      const profile = await screen.findByRole('region', { name: 'Hồ sơ sản phẩm' })
+      expect(within(profile).getByText('5/7 mục')).toBeInTheDocument()
+      fireEvent.click(within(profile).getByRole('button', { name: 'Thêm mô tả' }))
+
+      const dialog = await screen.findByRole('dialog')
+      await waitFor(() => expect(within(dialog).getByLabelText('Mô tả')).toHaveFocus())
+    })
+  })
 })

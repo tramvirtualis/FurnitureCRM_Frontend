@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router'
 import BrandIcon from '@/components/brand/BrandIcon'
 import BrandMark from '@/components/brand/BrandMark'
 import RidgeLines from '@/components/brand/RidgeLines'
+import InitialsAvatar from '@/components/common/InitialsAvatar'
 import { ROLE_LABELS, useLogout, type CurrentUser } from '@/features/auth'
 import { cn } from '@/lib/utils'
 import { navGroupsFor, type NavItem } from './navigation'
@@ -119,15 +120,13 @@ function Profile({
         collapsed ? 'mx-auto my-3 p-1' : 'mx-3 my-3 px-2 py-2',
       )}
     >
-      <span
-        aria-hidden
+      <InitialsAvatar
+        name={user.fullName}
         className={cn(
-          'bg-avatar text-avatar-foreground font-display ring-sidebar-primary/35 group-hover:ring-sidebar-primary/70 flex items-center justify-center rounded-full font-bold transition-shadow',
-          collapsed ? 'size-9 text-sm ring-2' : 'size-14 text-xl ring-4',
+          'ring-sidebar-primary/35 group-hover:ring-sidebar-primary/70 font-bold transition-shadow',
+          collapsed ? 'size-9 ring-2' : 'size-14 text-xl ring-4',
         )}
-      >
-        {initialsOf(user.fullName)}
-      </span>
+      />
       <span className={cn(collapsed && 'sr-only')}>
         <span className="text-sidebar-accent-foreground block leading-tight font-medium">
           {user.fullName}
@@ -196,12 +195,4 @@ function NavEntry({
       {label}
     </NavLink>
   )
-}
-
-// "Nguyễn Thị Lan" → "NL": chữ đầu của họ và tên
-function initialsOf(fullName: string) {
-  const words = fullName.trim().split(/\s+/)
-  const first = words[0]?.[0] ?? ''
-  const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : ''
-  return (first + last).toUpperCase()
 }

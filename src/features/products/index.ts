@@ -1,3 +1,4 @@
+export { PRODUCT_IMAGE_INPUT_ID, productProfileItems } from './completeness'
 export { default as AttributeFormDialog } from './components/AttributeFormDialog'
 export { default as AttributeValueDialog } from './components/AttributeValueDialog'
 export { default as CategoryAttributesDialog } from './components/CategoryAttributesDialog'

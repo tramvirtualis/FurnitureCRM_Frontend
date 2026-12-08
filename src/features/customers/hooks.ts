@@ -1,6 +1,17 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { createCustomer, deleteCustomer, getCustomer, searchCustomers, updateCustomer } from './api'
-import type { CustomerRequest, CustomerSearchParams } from './types'
+import {
+  CUSTOMER_STATUSES,
+  type CustomerRequest,
+  type CustomerSearchParams,
+  type CustomerStatus,
+} from './types'
 
 export const customerKeys = {
   all: ['customers'] as const,
@@ -15,6 +26,25 @@ export function useCustomers(params: CustomerSearchParams) {
     queryKey: customerKeys.list(params),
     queryFn: () => searchCustomers(params),
     placeholderData: keepPreviousData,
+  })
+}
+
+// Số khách mỗi trạng thái theo cùng từ khóa và nguồn đang lọc. Mỗi trạng thái một request size=1 lấy
+// totalElements: backend vẫn áp phạm vi xem, không tải hết khách về trình duyệt
+export function useCustomerStatusCounts(filters: Pick<CustomerSearchParams, 'q' | 'source'>) {
+  return useQueries({
+    queries: CUSTOMER_STATUSES.map((status) => ({
+      queryKey: [...customerKeys.lists(), 'count', { ...filters, status }] as const,
+      queryFn: () => searchCustomers({ ...filters, status, page: 0, size: 1 }),
+      select: (page: { totalElements: number }) => page.totalElements,
+    })),
+    combine: (results) => ({
+      counts: Object.fromEntries(
+        CUSTOMER_STATUSES.map((status, index) => [status, results[index]?.data ?? 0]),
+      ) as Record<CustomerStatus, number>,
+      isPending: results.some((result) => result.isPending),
+      isError: results.some((result) => result.isError),
+    }),
   })
 }
 

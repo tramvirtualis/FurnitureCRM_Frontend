@@ -51,6 +51,8 @@ Code dùng chung: `components/ui` (shadcn), `components/common` (LoadingState, E
 ## 5. Form
 
 - Dùng react-hook-form + zod (`@hookform/resolvers/zod`).
+  `useForm` luôn đặt `mode: 'onTouched'`: kiểm khi rời ô, sau đó kiểm ngay khi sửa; không báo lỗi lúc đang gõ dở.
+  Ô có định dạng dễ sai (số điện thoại, email) hiện dấu tích khi đã đúng (`FormField valid`).
 - Schema zod khớp DTO backend: xem `/v3/api-docs` của backend trước khi viết.
 - Lỗi backend trả ProblemDetail có trường `code`; lấy bằng `getProblemDetail(error)` trong `lib/apiClient.ts`
   và hiển thị theo `code` (lỗi `VALIDATION_FAILED` có mảng `errors` theo từng trường, gắn vào form bằng `setError`).

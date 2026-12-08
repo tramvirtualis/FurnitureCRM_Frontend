@@ -1,5 +1,5 @@
-import { Lock, LockOpen, Pencil } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { CircleCheck, CircleOff, Lock, LockOpen, Pencil } from 'lucide-react'
+import StatusBadge, { type StatusStyle } from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -18,6 +18,9 @@ type Props = {
   onEdit: (warehouse: Warehouse) => void
   onToggleActive: (warehouse: Warehouse) => void
 }
+
+const ACTIVE: StatusStyle = { label: 'Đang dùng', tone: 'success', icon: CircleCheck }
+const INACTIVE: StatusStyle = { label: 'Ngừng dùng', tone: 'muted', icon: CircleOff }
 
 export default function WarehouseTable({ warehouses, canManage, onEdit, onToggleActive }: Props) {
   return (
@@ -43,9 +46,7 @@ export default function WarehouseTable({ warehouses, canManage, onEdit, onToggle
               {warehouse.address ?? <span className="text-muted-foreground">Chưa có</span>}
             </TableCell>
             <TableCell>
-              <Badge variant={warehouse.active ? 'secondary' : 'outline'}>
-                {warehouse.active ? 'Đang dùng' : 'Ngừng dùng'}
-              </Badge>
+              <StatusBadge style={warehouse.active ? ACTIVE : INACTIVE} />
             </TableCell>
             {canManage && (
               <TableCell className="text-right whitespace-nowrap">
