@@ -1,8 +1,15 @@
 import { apiClient } from '@/lib/apiClient'
 import type { Page } from '@/types/api'
 import type {
+  AttributeValue,
+  AttributeValueRequest,
+  CategoryAttributes,
+  CategoryAttributesRequest,
   CreateProductRequest,
   Product,
+  ProductAttribute,
+  ProductAttributeRequest,
+  ProductCategory,
   ProductSearchParams,
   ProductSummary,
   ProductVariant,
@@ -56,4 +63,72 @@ export async function updateVariant(
 
 export async function deleteVariant(productId: number, variantId: number): Promise<void> {
   await apiClient.delete(`/products/${productId}/variants/${variantId}`)
+}
+
+// ----- Thuộc tính -----
+
+export async function listAttributes(): Promise<ProductAttribute[]> {
+  const { data } = await apiClient.get<ProductAttribute[]>('/product-attributes')
+  return data
+}
+
+export async function createAttribute(body: ProductAttributeRequest): Promise<ProductAttribute> {
+  const { data } = await apiClient.post<ProductAttribute>('/product-attributes', body)
+  return data
+}
+
+export async function renameAttribute(
+  id: number,
+  body: ProductAttributeRequest,
+): Promise<ProductAttribute> {
+  const { data } = await apiClient.put<ProductAttribute>(`/product-attributes/${id}`, body)
+  return data
+}
+
+export async function deleteAttribute(id: number): Promise<void> {
+  await apiClient.delete(`/product-attributes/${id}`)
+}
+
+export async function addAttributeValue(
+  attributeId: number,
+  body: AttributeValueRequest,
+): Promise<AttributeValue> {
+  const { data } = await apiClient.post<AttributeValue>(
+    `/product-attributes/${attributeId}/values`,
+    body,
+  )
+  return data
+}
+
+export async function updateAttributeValue(
+  attributeId: number,
+  valueId: number,
+  body: AttributeValueRequest,
+): Promise<AttributeValue> {
+  const { data } = await apiClient.put<AttributeValue>(
+    `/product-attributes/${attributeId}/values/${valueId}`,
+    body,
+  )
+  return data
+}
+
+export async function deleteAttributeValue(attributeId: number, valueId: number): Promise<void> {
+  await apiClient.delete(`/product-attributes/${attributeId}/values/${valueId}`)
+}
+
+// Đủ mọi loại sản phẩm, loại chưa có bộ thì danh sách rỗng
+export async function listCategoryAttributes(): Promise<CategoryAttributes[]> {
+  const { data } = await apiClient.get<CategoryAttributes[]>('/product-categories')
+  return data
+}
+
+export async function replaceCategoryAttributes(
+  category: ProductCategory,
+  body: CategoryAttributesRequest,
+): Promise<CategoryAttributes> {
+  const { data } = await apiClient.put<CategoryAttributes>(
+    `/product-categories/${category}/attributes`,
+    body,
+  )
+  return data
 }

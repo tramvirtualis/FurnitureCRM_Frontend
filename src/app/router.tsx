@@ -13,6 +13,7 @@ import NotFoundPage from '@/pages/NotFoundPage'
 import OrderDetailPage from '@/pages/OrderDetailPage'
 import OrderFormPage from '@/pages/OrderFormPage'
 import OrdersPage from '@/pages/OrdersPage'
+import ProductAttributesPage from '@/pages/ProductAttributesPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
 import ProductsPage from '@/pages/ProductsPage'
 import StockMovementsPage from '@/pages/StockMovementsPage'
@@ -55,6 +56,7 @@ export const routes: RouteObject[] = [
         element: <RequireRole roles={ORDER_ROLES}>{route.element}</RequireRole>,
       })),
       { path: 'products', element: <ProductsPage /> },
+      { path: 'product-attributes', element: <ProductAttributesPage /> },
       { path: 'products/:id', element: <ProductDetailPage /> },
       { path: 'inventory', element: <InventoryPage /> },
       {

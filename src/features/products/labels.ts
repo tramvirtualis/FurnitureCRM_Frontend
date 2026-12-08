@@ -14,10 +14,9 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   OTHER: 'Khác',
 }
 
-// Thuộc tính của biến thể chưa tách riêng mà ghi trong tên, theo một quy ước cố định
-// để sau này chuyển sang danh mục thuộc tính thì tách tự động được
-export const VARIANT_NAME_PLACEHOLDER = 'Xám, 2m4'
-export const VARIANT_NAME_HINT = 'Ghi theo thứ tự Màu, Kích thước, cách nhau bằng dấu phẩy'
+// Chỉ loại sản phẩm chưa có bộ thuộc tính mới gõ tên biến thể
+export const VARIANT_NAME_PLACEHOLDER = 'Vuông 45cm'
+export const VARIANT_NAME_HINT = 'Loại sản phẩm này chưa có bộ thuộc tính nên gõ tên tự do'
 
 // Khớp phân quyền bên backend: ai cũng xem được, chỉ ADMIN, MANAGER được thêm, sửa, xóa
 export const canEditProducts = (role: Role | undefined) => role === 'ADMIN' || role === 'MANAGER'

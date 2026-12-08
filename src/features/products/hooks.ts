@@ -1,15 +1,35 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo } from 'react'
 import {
+  addAttributeValue,
   addVariant,
+  createAttribute,
   createProduct,
+  deleteAttribute,
+  deleteAttributeValue,
   deleteProduct,
   deleteVariant,
   getProduct,
+  listAttributes,
+  listCategoryAttributes,
+  renameAttribute,
+  replaceCategoryAttributes,
   searchProducts,
+  updateAttributeValue,
   updateProduct,
   updateVariant,
 } from './api'
-import type { ProductSearchParams, ProductVariantRequest, UpdateProductRequest } from './types'
+import type {
+  AttributeValueRequest,
+  CategoryAttribute,
+  CategoryAttributes,
+  CategoryAttributesRequest,
+  ProductAttributeRequest,
+  ProductCategory,
+  ProductSearchParams,
+  ProductVariantRequest,
+  UpdateProductRequest,
+} from './types'
 
 export const productKeys = {
   all: ['products'] as const,
@@ -99,6 +119,103 @@ export function useDeleteVariant(productId: number) {
   const invalidate = useInvalidateProduct(productId)
   return useMutation({
     mutationFn: (variantId: number) => deleteVariant(productId, variantId),
+    onSuccess: invalidate,
+  })
+}
+
+// ----- Thuộc tính -----
+
+export const attributeKeys = {
+  all: ['product-attributes'] as const,
+  categories: ['product-categories'] as const,
+}
+
+export function useProductAttributes() {
+  return useQuery({ queryKey: attributeKeys.all, queryFn: listAttributes })
+}
+
+export function useCategoryAttributeSets() {
+  return useQuery({ queryKey: attributeKeys.categories, queryFn: listCategoryAttributes })
+}
+
+// Bộ thuộc tính của một loại; [] khi loại chưa có bộ hoặc đang tải
+export function useCategoryAttributes(category: ProductCategory) {
+  const query = useCategoryAttributeSets()
+  const attributes = useMemo(
+    () => query.data?.find((set) => set.category === category)?.attributes ?? NO_ATTRIBUTES,
+    [query.data, category],
+  )
+  return { ...query, attributes }
+}
+
+const NO_ATTRIBUTES: CategoryAttribute[] = []
+
+// Tra bộ thuộc tính đã tải theo loại, cho resolver của form mà loại nằm ngay trong giá trị form
+export function useCategoryAttributesLookup() {
+  const queryClient = useQueryClient()
+  return useCallback(
+    (category: ProductCategory) =>
+      queryClient
+        .getQueryData<CategoryAttributes[]>(attributeKeys.categories)
+        ?.find((set) => set.category === category)?.attributes ?? NO_ATTRIBUTES,
+    [queryClient],
+  )
+}
+
+// Đổi tên giá trị hoặc thứ tự bộ làm đổi tên biến thể, nên tải lại cả sản phẩm
+function useInvalidateAttributes() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: attributeKeys.all }),
+      queryClient.invalidateQueries({ queryKey: attributeKeys.categories }),
+      queryClient.invalidateQueries({ queryKey: productKeys.all }),
+    ])
+}
+
+export function useCreateAttribute() {
+  const invalidate = useInvalidateAttributes()
+  return useMutation({ mutationFn: createAttribute, onSuccess: invalidate })
+}
+
+export function useRenameAttribute() {
+  const invalidate = useInvalidateAttributes()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: ProductAttributeRequest }) =>
+      renameAttribute(id, body),
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteAttribute() {
+  const invalidate = useInvalidateAttributes()
+  return useMutation({ mutationFn: deleteAttribute, onSuccess: invalidate })
+}
+
+export function useSaveAttributeValue(attributeId: number) {
+  const invalidate = useInvalidateAttributes()
+  return useMutation({
+    // Có valueId là sửa, không có là thêm vào cuối
+    mutationFn: ({ valueId, body }: { valueId?: number; body: AttributeValueRequest }) =>
+      valueId === undefined
+        ? addAttributeValue(attributeId, body)
+        : updateAttributeValue(attributeId, valueId, body),
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteAttributeValue(attributeId: number) {
+  const invalidate = useInvalidateAttributes()
+  return useMutation({
+    mutationFn: (valueId: number) => deleteAttributeValue(attributeId, valueId),
+    onSuccess: invalidate,
+  })
+}
+
+export function useReplaceCategoryAttributes(category: ProductCategory) {
+  const invalidate = useInvalidateAttributes()
+  return useMutation({
+    mutationFn: (body: CategoryAttributesRequest) => replaceCategoryAttributes(category, body),
     onSuccess: invalidate,
   })
 }

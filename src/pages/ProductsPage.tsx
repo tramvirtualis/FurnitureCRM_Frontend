@@ -1,6 +1,6 @@
-import { Plus } from 'lucide-react'
+import { Plus, Tags } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import EmptyState from '@/components/common/EmptyState'
 import ErrorState from '@/components/common/ErrorState'
 import LoadingState from '@/components/common/LoadingState'
@@ -53,12 +53,20 @@ export default function ProductsPage() {
         title="Sản phẩm"
         description="Danh mục hàng bán lẻ và biến thể theo màu, kích thước"
         actions={
-          canEdit && (
-            <Button onClick={() => setCreating(true)}>
-              <Plus />
-              Thêm sản phẩm
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/product-attributes">
+                <Tags />
+                Thuộc tính
+              </Link>
             </Button>
-          )
+            {canEdit && (
+              <Button onClick={() => setCreating(true)}>
+                <Plus />
+                Thêm sản phẩm
+              </Button>
+            )}
+          </>
         }
       />
 

@@ -19,10 +19,33 @@ import {
   useProduct,
   VariantFormDialog,
   VariantTable,
+  type Product,
   type ProductVariant,
 } from '@/features/products'
 import { getProblemDetail } from '@/lib/apiClient'
 import { formatDateTime } from '@/lib/format'
+
+// Kích thước ghi theo thứ tự Rộng × Sâu × Cao; thiếu chiều nào thì để dấu ?
+function specsOf(product: Product) {
+  const { widthCm, depthCm, heightCm, material, warrantyMonths } = product
+  const hasSize = widthCm !== null || depthCm !== null || heightCm !== null
+  return [
+    {
+      label: 'Kích thước (R × S × C)',
+      value: hasSize ? `${[widthCm, depthCm, heightCm].map((v) => v ?? '?').join(' × ')} cm` : null,
+    },
+    { label: 'Chất liệu chính', value: material },
+    {
+      label: 'Bảo hành',
+      value:
+        warrantyMonths === null
+          ? null
+          : warrantyMonths === 0
+            ? 'Không bảo hành'
+            : `${warrantyMonths} tháng`,
+    },
+  ]
+}
 
 const backLink = (
   <Link to="/products" className="inline-flex items-center gap-1 hover:underline">
@@ -129,14 +152,22 @@ export default function ProductDetailPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Mô tả</CardTitle>
+          <CardTitle>Thông tin</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-4">
           {product.description ? (
             <p className="text-sm whitespace-pre-line">{product.description}</p>
           ) : (
             <p className="text-muted-foreground text-sm">Chưa có mô tả</p>
           )}
+          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+            {specsOf(product).map(({ label, value }) => (
+              <div key={label} className="contents">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd>{value ?? <span className="text-muted-foreground">Chưa nhập</span>}</dd>
+              </div>
+            ))}
+          </dl>
         </CardContent>
       </Card>
 
@@ -168,6 +199,7 @@ export default function ProductDetailPage() {
         open={formVariant !== undefined}
         onOpenChange={(open) => !open && setFormVariant(undefined)}
         productId={product.id}
+        category={product.category}
         variant={formVariant ?? undefined}
       />
       <ConfirmDialog

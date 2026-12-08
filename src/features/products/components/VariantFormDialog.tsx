@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import FormField from '@/components/common/FormField'
 import { Button } from '@/components/ui/button'
@@ -14,16 +14,18 @@ import {
 import { Input } from '@/components/ui/input'
 import { applyServerErrors } from '@/lib/formErrors'
 import { formatVND } from '@/lib/format'
-import { useAddVariant, useUpdateVariant } from '../hooks'
+import { useAddVariant, useCategoryAttributes, useUpdateVariant } from '../hooks'
 import { VARIANT_NAME_HINT, VARIANT_NAME_PLACEHOLDER } from '../labels'
 import {
   parsePrice,
+  previewVariantName,
   toVariantForm,
   toVariantRequest,
-  variantFormSchema,
+  variantFormSchemaFor,
   type VariantFormValues,
 } from '../schemas'
-import type { ProductVariant } from '../types'
+import type { ProductCategory, ProductVariant } from '../types'
+import VariantOptionFields from './VariantOptionFields'
 
 const FIELDS = ['sku', 'name', 'price'] as const
 const ERRORS = {
@@ -34,15 +36,24 @@ type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
   productId: number
+  category: ProductCategory
   // Có biến thể là sửa, không có là thêm mới
   variant?: ProductVariant
 }
 
-export default function VariantFormDialog({ open, onOpenChange, productId, variant }: Props) {
+export default function VariantFormDialog({
+  open,
+  onOpenChange,
+  productId,
+  category,
+  variant,
+}: Props) {
   const isEdit = !!variant
   const addMutation = useAddVariant(productId)
   const updateMutation = useUpdateVariant(productId)
   const isPending = addMutation.isPending || updateMutation.isPending
+  const { attributes, isPending: loadingAttributes } = useCategoryAttributes(category)
+  const resolver = useMemo(() => zodResolver(variantFormSchemaFor(attributes)), [attributes])
 
   const {
     register,
@@ -52,19 +63,22 @@ export default function VariantFormDialog({ open, onOpenChange, productId, varia
     setError,
     formState: { errors },
   } = useForm<VariantFormValues>({
-    resolver: zodResolver(variantFormSchema),
-    defaultValues: toVariantForm(variant),
+    resolver,
+    defaultValues: toVariantForm(variant, attributes),
   })
   const price = parsePrice(useWatch({ control, name: 'price' }))
+  const options = useWatch({ control, name: 'options' })
+  const preview = previewVariantName({ options }, attributes)
 
+  // Bộ thuộc tính có thể về sau khi hộp thoại đã mở, nên nạp lại form khi bộ thay đổi
   useEffect(() => {
-    if (open) reset(toVariantForm(variant))
-  }, [open, variant, reset])
+    if (open) reset(toVariantForm(variant, attributes))
+  }, [open, variant, attributes, reset])
 
   const onError = (error: unknown) => applyServerErrors(error, setError, FIELDS, ERRORS)
   const onSuccess = () => onOpenChange(false)
   const onSubmit = (values: VariantFormValues) => {
-    const body = toVariantRequest(values)
+    const body = toVariantRequest(values, attributes)
     if (variant) updateMutation.mutate({ variantId: variant.id, body }, { onSuccess, onError })
     else addMutation.mutate(body, { onSuccess, onError })
   }
@@ -93,20 +107,37 @@ export default function VariantFormDialog({ open, onOpenChange, productId, varia
               {...register('sku')}
             />
           </FormField>
-          <FormField
-            id="variant-name"
-            label="Tên biến thể"
-            required
-            error={errors.name?.message}
-            hint={VARIANT_NAME_HINT}
-          >
-            <Input
-              id="variant-name"
-              placeholder={VARIANT_NAME_PLACEHOLDER}
-              aria-invalid={!!errors.name}
-              {...register('name')}
-            />
-          </FormField>
+          {attributes.length > 0 ? (
+            <>
+              <VariantOptionFields
+                control={control}
+                attributes={attributes}
+                nameOf={(index) => `options.${index}` as const}
+                idPrefix="variant"
+                errorOf={(index) => errors.options?.[index]?.message}
+              />
+              <p className="text-muted-foreground text-sm">
+                Tên biến thể: <span className="text-foreground">{preview || '—'}</span>
+              </p>
+            </>
+          ) : (
+            !loadingAttributes && (
+              <FormField
+                id="variant-name"
+                label="Tên biến thể"
+                required
+                error={errors.name?.message}
+                hint={VARIANT_NAME_HINT}
+              >
+                <Input
+                  id="variant-name"
+                  placeholder={VARIANT_NAME_PLACEHOLDER}
+                  aria-invalid={!!errors.name}
+                  {...register('name')}
+                />
+              </FormField>
+            )
+          )}
           <FormField
             id="variant-price"
             label="Giá (VND)"
@@ -132,7 +163,7 @@ export default function VariantFormDialog({ open, onOpenChange, productId, varia
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
             Hủy
           </Button>
-          <Button type="submit" form="variant-form" disabled={isPending}>
+          <Button type="submit" form="variant-form" disabled={isPending || loadingAttributes}>
             {isPending ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Thêm biến thể'}
           </Button>
         </DialogFooter>

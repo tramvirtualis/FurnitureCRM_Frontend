@@ -106,7 +106,7 @@ describe('InventoryPage', () => {
       aProduct({
         id: 2,
         name: 'Bàn trà Aki',
-        variants: [aVariant({ id: 21, sku: 'BT-AKI', name: 'Gỗ sồi, 80cm' })],
+        variants: [aVariant({ id: 21, sku: 'BT-AKI', name: 'Gỗ sồi, 80cm', options: [] })],
       }),
     )
     renderApp('/inventory')
