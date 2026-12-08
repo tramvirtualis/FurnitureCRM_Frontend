@@ -33,7 +33,7 @@ export function useOrder(id: number, enabled = true) {
   })
 }
 
-// Lưu đơn mới nhất vào cache chi tiết, làm mới danh sách.
+// Lưu đơn mới nhất vào cache chi tiết, làm mới danh sách và tình hình thu tiền (tổng tiền, trạng thái đơn đổi).
 // Xác nhận, giao, hủy còn làm đổi tồn kho và thẻ kho
 function useOnOrderSaved({ touchesStock = false } = {}) {
   const queryClient = useQueryClient()
@@ -41,6 +41,7 @@ function useOnOrderSaved({ touchesStock = false } = {}) {
     queryClient.setQueryData(orderKeys.detail(order.id), order)
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: orderKeys.lists() }),
+      queryClient.invalidateQueries({ queryKey: ['payments', 'order', order.id] }),
       ...(touchesStock
         ? [
             queryClient.invalidateQueries({ queryKey: ['inventories'] }),

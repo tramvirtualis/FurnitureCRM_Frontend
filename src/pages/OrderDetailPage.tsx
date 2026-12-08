@@ -17,8 +17,9 @@ import {
   useDeliverOrder,
   useOrder,
 } from '@/features/orders'
+import { OrderPaymentsCard, useOrderPayments } from '@/features/payments'
 import { getProblemDetail } from '@/lib/apiClient'
-import { formatDateTime } from '@/lib/format'
+import { formatDateTime, formatVND } from '@/lib/format'
 
 const backLink = (
   <Link to="/orders" className="inline-flex items-center gap-1 hover:underline">
@@ -34,6 +35,8 @@ export default function OrderDetailPage() {
   const orderId = Number(useParams().id)
   const validId = Number.isInteger(orderId) && orderId > 0
   const { data: order, isPending, isError, error, refetch } = useOrder(orderId, validId)
+  // Dùng chung cache với thẻ thanh toán; để nhắc khi giao đơn chưa thu đủ
+  const { data: payments } = useOrderPayments(orderId, validId)
 
   const confirm = useConfirmOrder()
   const deliver = useDeliverOrder()
@@ -72,6 +75,11 @@ export default function OrderDetailPage() {
     const mutation = pendingAction === 'confirm' ? confirm : deliver
     mutation.mutate(order.id, { onSettled: () => setPendingAction(null) })
   }
+
+  // Giao khi chưa thu đủ vẫn được (khách trả nốt khi nhận hàng), chỉ nhắc để người giao biết
+  const unpaidNotice = payments?.remaining
+    ? ` Khách còn ${formatVND(payments.remaining)} chưa thanh toán; nhớ thu khi giao.`
+    : ''
 
   const canEdit = order.status === 'DRAFT'
   const canCancel = order.status === 'DRAFT' || order.status === 'CONFIRMED'
@@ -150,6 +158,8 @@ export default function OrderDetailPage() {
         </CardContent>
       </Card>
 
+      <OrderPaymentsCard orderId={order.id} />
+
       <Card>
         <CardHeader>
           <CardTitle>Thông tin</CardTitle>
@@ -192,7 +202,7 @@ export default function OrderDetailPage() {
         description={
           pendingAction === 'confirm'
             ? 'Hàng của mọi dòng sẽ được giữ ở kho xuất. Thiếu hàng ở một dòng thì cả đơn không được xác nhận. Sau khi xác nhận không sửa đơn được nữa.'
-            : 'Hàng sẽ được xuất khỏi kho và ghi vào thẻ kho. Đơn đã giao không hủy được.'
+            : `Hàng sẽ được xuất khỏi kho và ghi vào thẻ kho. Đơn đã giao không hủy được.${unpaidNotice}`
         }
         confirmLabel={pendingAction === 'confirm' ? 'Xác nhận đơn' : 'Đã giao hàng'}
         onConfirm={runPendingAction}
