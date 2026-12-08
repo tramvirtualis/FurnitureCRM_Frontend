@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/table'
 import { CATEGORY_LABELS, formatPriceRange } from '../labels'
 import type { ProductSummary } from '../types'
+import ProductImage from './ProductImage'
 
 export default function ProductTable({ products }: { products: ProductSummary[] }) {
   return (
@@ -25,9 +26,12 @@ export default function ProductTable({ products }: { products: ProductSummary[] 
         {products.map((product) => (
           <TableRow key={product.id}>
             <TableCell className="font-medium">
-              <Link to={`/products/${product.id}`} className="hover:underline">
-                {product.name}
-              </Link>
+              <div className="flex items-center gap-3">
+                <ProductImage url={product.imageUrl} alt="" className="size-10 rounded-md" />
+                <Link to={`/products/${product.id}`} className="hover:underline">
+                  {product.name}
+                </Link>
+              </div>
             </TableCell>
             <TableCell>{CATEGORY_LABELS[product.category]}</TableCell>
             <TableCell className="text-right tabular-nums">{product.variantCount}</TableCell>

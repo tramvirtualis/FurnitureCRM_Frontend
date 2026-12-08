@@ -11,6 +11,13 @@ export const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+// Đường dẫn file backend trả về (ví dụ ảnh sản phẩm /api/v1/product-images/...) tương đối với gốc backend.
+// VITE_API_URL là địa chỉ đầy đủ (backend khác origin) thì ghép origin của backend vào
+export function assetUrl(path: string): string {
+  const base = import.meta.env.VITE_API_URL
+  return base && /^https?:\/\//.test(base) ? new URL(path, base).toString() : path
+}
+
 export const AUTH_PATHS = {
   login: '/auth/login',
   refresh: '/auth/refresh',

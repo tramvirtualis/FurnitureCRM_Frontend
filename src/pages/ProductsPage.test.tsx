@@ -155,4 +155,37 @@ describe('ProductsPage', () => {
 
     expect(await within(dialog).findByText('phải lớn hơn hoặc bằng 0')).toBeInTheDocument()
   })
+
+  it('chuyển sang dạng lưới có ảnh và giữ lựa chọn trên URL', async () => {
+    signInAs('SALE')
+    vi.mocked(searchProducts).mockResolvedValue(
+      pageOf([
+        aProductSummary({
+          imageUrl: '/api/v1/product-images/3f2b8c1e-6a4d-4e7b-9c0a-1d2e3f4a5b6c.jpg',
+        }),
+      ]),
+    )
+    const { router } = renderApp('/products')
+
+    const row = (await screen.findByRole('link', { name: 'Sofa góc Elba' })).closest('tr')!
+    expect(row.querySelector('img')).toHaveAttribute(
+      'src',
+      // Có VITE_API_URL đầy đủ thì đường dẫn được ghép thêm origin backend
+      expect.stringMatching(
+        /\/api\/v1\/product-images\/3f2b8c1e-6a4d-4e7b-9c0a-1d2e3f4a5b6c\.jpg$/,
+      ),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dạng lưới' }))
+
+    const card = await screen.findByRole('link', { name: /Sofa góc Elba.*2 biến thể/ })
+    expect(card).toHaveAttribute('href', '/products/1')
+    expect(card.querySelector('img')).not.toBeNull()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Dạng lưới' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(router.state.location.search).toBe('?view=grid')
+  })
 })

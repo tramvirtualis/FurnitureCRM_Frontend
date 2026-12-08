@@ -41,6 +41,22 @@ export async function deleteProduct(id: number): Promise<void> {
   await apiClient.delete(`/products/${id}`)
 }
 
+// Trường file; định dạng và dung lượng backend kiểm lại theo nội dung file
+export async function uploadProductImage(id: number, file: File): Promise<Product> {
+  const body = new FormData()
+  body.append('file', file)
+  const { data } = await apiClient.put<Product>(`/products/${id}/image`, body, {
+    // Ghi đè JSON mặc định; trình duyệt tự thêm boundary
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+  return data
+}
+
+export async function removeProductImage(id: number): Promise<Product> {
+  const { data } = await apiClient.delete<Product>(`/products/${id}/image`)
+  return data
+}
+
 export async function addVariant(
   productId: number,
   body: ProductVariantRequest,

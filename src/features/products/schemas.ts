@@ -246,3 +246,14 @@ export const toCreateProductRequest = (
 function digitsOf(value: string) {
   return value.replace(/\D/g, '')
 }
+
+// Khớp backend: JPG, PNG, WebP, tối đa 5 MB. Kiểm trước để báo ngay, khỏi chờ tải lên
+export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp'
+export const MAX_IMAGE_MB = 5
+
+export function checkImageFile(file: File): string | null {
+  if (!IMAGE_ACCEPT.split(',').includes(file.type)) return 'Chỉ nhận ảnh JPG, PNG hoặc WebP.'
+  if (file.size === 0) return 'File ảnh rỗng.'
+  if (file.size > MAX_IMAGE_MB * 1024 * 1024) return `Ảnh tối đa ${MAX_IMAGE_MB} MB.`
+  return null
+}

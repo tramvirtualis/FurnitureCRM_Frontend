@@ -1,4 +1,4 @@
-import { Plus, Tags } from 'lucide-react'
+import { LayoutGrid, List, Plus, Tags } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import EmptyState from '@/components/common/EmptyState'
@@ -14,6 +14,7 @@ import {
   PRODUCT_CATEGORIES,
   ProductFilters,
   ProductFormDialog,
+  ProductGrid,
   ProductTable,
   useProducts,
 } from '@/features/products'
@@ -32,6 +33,8 @@ export default function ProductsPage() {
   const q = filters.get('q')
   const category = PRODUCT_CATEGORIES.find((c) => c === filters.get('category'))
   const search = useSearchInput(q, (value) => filters.update({ q: value || undefined }))
+  // Dạng lưới nằm trên URL để gửi link hay tải lại vẫn giữ; mặc định là bảng
+  const grid = filters.get('view') === 'grid'
   const [creating, setCreating] = useState(false)
 
   const { data, isPending, isError, isPlaceholderData, refetch } = useProducts({
@@ -43,8 +46,9 @@ export default function ProductsPage() {
 
   const clearFilters = () => {
     search.reset()
-    filters.clear()
+    filters.update({ q: undefined, category: undefined })
   }
+  const setView = (view: 'grid' | undefined) => filters.update({ view, page: filters.get('page') })
   const hasFilters = !!(q || category)
 
   return (
@@ -54,6 +58,28 @@ export default function ProductsPage() {
         description="Danh mục hàng bán lẻ và biến thể theo màu, kích thước"
         actions={
           <>
+            <div className="flex rounded-md border p-0.5" role="group" aria-label="Kiểu hiển thị">
+              <Button
+                variant={grid ? 'ghost' : 'secondary'}
+                size="icon"
+                className="size-8"
+                aria-label="Dạng bảng"
+                aria-pressed={!grid}
+                onClick={() => setView(undefined)}
+              >
+                <List />
+              </Button>
+              <Button
+                variant={grid ? 'secondary' : 'ghost'}
+                size="icon"
+                className="size-8"
+                aria-label="Dạng lưới"
+                aria-pressed={grid}
+                onClick={() => setView('grid')}
+              >
+                <LayoutGrid />
+              </Button>
+            </div>
             <Button variant="outline" asChild>
               <Link to="/product-attributes">
                 <Tags />
@@ -106,7 +132,11 @@ export default function ProductsPage() {
           ) : (
             <>
               <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
-                <ProductTable products={data.content} />
+                {grid ? (
+                  <ProductGrid products={data.content} />
+                ) : (
+                  <ProductTable products={data.content} />
+                )}
               </div>
               <PaginationBar
                 page={data.number}

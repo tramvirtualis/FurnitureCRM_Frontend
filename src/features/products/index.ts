@@ -3,6 +3,8 @@ export { default as AttributeValueDialog } from './components/AttributeValueDial
 export { default as CategoryAttributesDialog } from './components/CategoryAttributesDialog'
 export { default as ProductFilters } from './components/ProductFilters'
 export { default as ProductFormDialog } from './components/ProductFormDialog'
+export { default as ProductGrid } from './components/ProductGrid'
+export { default as ProductImageCard } from './components/ProductImageCard'
 export { default as ProductInfoDialog } from './components/ProductInfoDialog'
 export { default as ProductTable } from './components/ProductTable'
 export { default as VariantFormDialog } from './components/VariantFormDialog'
