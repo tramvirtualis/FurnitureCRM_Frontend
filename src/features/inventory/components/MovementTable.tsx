@@ -63,7 +63,7 @@ export default function MovementTable({ movements, onReverse }: Props) {
             <TableCell
               className={cn(
                 'text-right font-medium tabular-nums',
-                m.quantity > 0 ? 'text-green-700 dark:text-green-400' : 'text-destructive',
+                m.quantity > 0 ? 'text-success' : 'text-destructive',
               )}
             >
               {m.quantity > 0 ? `+${m.quantity}` : m.quantity}

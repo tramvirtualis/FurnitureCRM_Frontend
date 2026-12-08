@@ -16,6 +16,9 @@ const badgeVariants = cva(
           'border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         ghost: '[a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 [a&]:hover:underline',
+        // Trạng thái tốt (đã thu đủ, đã giao...) và cần chú ý (cần hoàn tiền, sắp hết hàng...)
+        success: 'bg-success-soft text-success',
+        warning: 'bg-warning-soft text-warning',
       },
     },
     defaultVariants: {

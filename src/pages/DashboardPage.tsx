@@ -1,4 +1,5 @@
 import EmptyState from '@/components/common/EmptyState'
+import PageHeader from '@/components/common/PageHeader'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 const SECTIONS = [
@@ -10,10 +11,7 @@ const SECTIONS = [
 export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Tổng quan</h1>
-        <p className="text-muted-foreground text-sm">Số liệu sẽ hiển thị khi nối API báo cáo.</p>
-      </div>
+      <PageHeader title="Tổng quan" description="Số liệu sẽ hiển thị khi nối API báo cáo." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SECTIONS.map((s) => (
           <Card key={s.title}>
