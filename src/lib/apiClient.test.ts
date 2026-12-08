@@ -1,5 +1,5 @@
 import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
-import { apiClient, AUTH_PATHS } from '@/lib/apiClient'
+import { apiClient, assetUrl, AUTH_PATHS } from '@/lib/apiClient'
 import { useAuthStore } from '@/stores/authStore'
 import { problemError } from '@/test/problem'
 
@@ -99,5 +99,21 @@ describe('apiClient', () => {
     await expect(apiClient.post(AUTH_PATHS.login, {})).rejects.toThrow()
 
     expect(useAuthStore.getState().refreshToken).toBeNull()
+  })
+})
+
+describe('assetUrl', () => {
+  const IMAGE = '/api/v1/product-images/a.jpg'
+
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('backend khác origin thì ghép origin của backend', () => {
+    vi.stubEnv('VITE_API_URL', 'https://api.mocan.vn/api/v1')
+    expect(assetUrl(IMAGE)).toBe('https://api.mocan.vn/api/v1/product-images/a.jpg')
+  })
+
+  it('gọi qua proxy cùng origin thì giữ đường dẫn tương đối', () => {
+    vi.stubEnv('VITE_API_URL', '')
+    expect(assetUrl(IMAGE)).toBe(IMAGE)
   })
 })

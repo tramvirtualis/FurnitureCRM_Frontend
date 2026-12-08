@@ -12,18 +12,21 @@ import {
   getProduct,
   listAttributes,
   listCategoryAttributes,
+  removeProductImage,
   renameAttribute,
   replaceCategoryAttributes,
   searchProducts,
   updateAttributeValue,
   updateProduct,
   updateVariant,
+  uploadProductImage,
 } from './api'
 import type {
   AttributeValueRequest,
   CategoryAttribute,
   CategoryAttributes,
   CategoryAttributesRequest,
+  Product,
   ProductAttributeRequest,
   ProductCategory,
   ProductSearchParams,
@@ -75,6 +78,28 @@ export function useUpdateProduct(id: number) {
       return queryClient.invalidateQueries({ queryKey: productKeys.lists() })
     },
   })
+}
+
+// Ảnh hiện cả ở danh sách nên làm mới danh sách sau khi đổi
+function useOnImageSaved(id: number) {
+  const queryClient = useQueryClient()
+  return (product: Product) => {
+    queryClient.setQueryData(productKeys.detail(id), product)
+    return queryClient.invalidateQueries({ queryKey: productKeys.lists() })
+  }
+}
+
+export function useUploadProductImage(id: number) {
+  const onSaved = useOnImageSaved(id)
+  return useMutation({
+    mutationFn: (file: File) => uploadProductImage(id, file),
+    onSuccess: onSaved,
+  })
+}
+
+export function useRemoveProductImage(id: number) {
+  const onSaved = useOnImageSaved(id)
+  return useMutation({ mutationFn: () => removeProductImage(id), onSuccess: onSaved })
 }
 
 export function useDeleteProduct() {

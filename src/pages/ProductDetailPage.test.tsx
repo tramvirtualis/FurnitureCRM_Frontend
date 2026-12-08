@@ -5,9 +5,11 @@ import {
   deleteVariant,
   getProduct,
   listCategoryAttributes,
+  removeProductImage,
   searchProducts,
   updateProduct,
   updateVariant,
+  uploadProductImage,
 } from '@/features/products/api'
 import { aProduct, aVariant, categorySets, pageOf, signInAs } from '@/test/fixtures'
 import { problemError } from '@/test/problem'
@@ -190,5 +192,78 @@ describe('ProductDetailPage', () => {
       await screen.findByRole('heading', { name: 'Không tìm thấy sản phẩm' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Về danh mục sản phẩm' })).toBeInTheDocument()
+  })
+
+  describe('ảnh sản phẩm', () => {
+    const IMAGE = '/api/v1/product-images/3f2b8c1e-6a4d-4e7b-9c0a-1d2e3f4a5b6c.jpg'
+    // Có VITE_API_URL đầy đủ thì đường dẫn được ghép thêm origin backend
+    const imageSrc = expect.stringMatching(new RegExp(`${IMAGE}$`))
+    const file = (name: string, type: string, size = 1024) =>
+      new File([new Uint8Array(size)], name, { type })
+
+    it('ai cũng xem được ảnh; nhân viên thiết kế không đổi được ảnh', async () => {
+      signInAs('DESIGNER')
+      vi.mocked(getProduct).mockResolvedValue(aProduct({ imageUrl: IMAGE }))
+      renderApp('/products/1')
+
+      expect(await screen.findByRole('img', { name: 'Sofa góc Elba' })).toHaveAttribute(
+        'src',
+        imageSrc,
+      )
+      expect(screen.queryByRole('button', { name: 'Đổi ảnh' })).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Chọn file ảnh')).not.toBeInTheDocument()
+    })
+
+    it('tải ảnh lên: chặn file không phải ảnh, hiện lỗi backend, rồi hiện ảnh mới', async () => {
+      signInAs('MANAGER')
+      vi.mocked(uploadProductImage)
+        .mockRejectedValueOnce(
+          problemError(415, 'IMAGE_FORMAT_UNSUPPORTED', {
+            detail: 'Chỉ nhận ảnh JPG, PNG hoặc WebP.',
+          }),
+        )
+        .mockResolvedValueOnce(aProduct({ imageUrl: IMAGE }))
+      renderApp('/products/1')
+
+      expect(await screen.findByRole('button', { name: 'Tải ảnh lên' })).toBeInTheDocument()
+      const input = screen.getByLabelText('Chọn file ảnh')
+
+      fireEvent.change(input, { target: { files: [file('bao-gia.pdf', 'application/pdf')] } })
+      expect(await screen.findByRole('alert')).toHaveTextContent('Chỉ nhận ảnh JPG, PNG hoặc WebP.')
+      fireEvent.change(input, {
+        target: { files: [file('lon.jpg', 'image/jpeg', 5 * 1024 * 1024 + 1)] },
+      })
+      expect(await screen.findByRole('alert')).toHaveTextContent('Ảnh tối đa 5 MB.')
+      expect(uploadProductImage).not.toHaveBeenCalled()
+
+      // Đuôi .jpg nhưng nội dung không phải ảnh: backend chặn
+      fireEvent.change(input, { target: { files: [file('gia.jpg', 'image/jpeg')] } })
+      expect(await screen.findByRole('alert')).toHaveTextContent('Chỉ nhận ảnh JPG, PNG hoặc WebP.')
+
+      const sofa = file('sofa.jpg', 'image/jpeg')
+      fireEvent.change(input, { target: { files: [sofa] } })
+      expect(await screen.findByRole('img', { name: 'Sofa góc Elba' })).toHaveAttribute(
+        'src',
+        imageSrc,
+      )
+      expect(uploadProductImage).toHaveBeenLastCalledWith(1, sofa)
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Đổi ảnh' })).toBeInTheDocument()
+    })
+
+    it('gỡ ảnh sau khi xác nhận', async () => {
+      signInAs('ADMIN')
+      vi.mocked(getProduct).mockResolvedValue(aProduct({ imageUrl: IMAGE }))
+      vi.mocked(removeProductImage).mockResolvedValue(aProduct())
+      renderApp('/products/1')
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Gỡ ảnh' }))
+      const confirm = await screen.findByRole('alertdialog')
+      fireEvent.click(within(confirm).getByRole('button', { name: 'Gỡ ảnh' }))
+
+      await waitFor(() => expect(removeProductImage).toHaveBeenCalledWith(1))
+      expect(await screen.findByRole('button', { name: 'Tải ảnh lên' })).toBeInTheDocument()
+      expect(screen.queryByRole('img', { name: 'Sofa góc Elba' })).not.toBeInTheDocument()
+    })
   })
 })

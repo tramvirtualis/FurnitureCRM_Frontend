@@ -50,6 +50,8 @@ export interface Product extends ProductSpecs {
   id: number
   name: string
   category: ProductCategory
+  // Đường dẫn ảnh chính tương đối với gốc backend, đi qua assetUrl; null là chưa có ảnh
+  imageUrl: string | null
   description: string | null
   variants: ProductVariant[]
   createdAt: string
@@ -61,6 +63,7 @@ export interface ProductSummary {
   id: number
   name: string
   category: ProductCategory
+  imageUrl: string | null
   variantCount: number
   minPrice: number | null
   maxPrice: number | null

@@ -13,6 +13,7 @@ import { useCurrentUser } from '@/features/auth'
 import {
   canEditProducts,
   CATEGORY_LABELS,
+  ProductImageCard,
   ProductInfoDialog,
   useDeleteProduct,
   useDeleteVariant,
@@ -150,26 +151,29 @@ export default function ProductDetailPage() {
         </p>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Thông tin</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {product.description ? (
-            <p className="text-sm whitespace-pre-line">{product.description}</p>
-          ) : (
-            <p className="text-muted-foreground text-sm">Chưa có mô tả</p>
-          )}
-          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-            {specsOf(product).map(({ label, value }) => (
-              <div key={label} className="contents">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd>{value ?? <span className="text-muted-foreground">Chưa nhập</span>}</dd>
-              </div>
-            ))}
-          </dl>
-        </CardContent>
-      </Card>
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,280px)_1fr]">
+        <ProductImageCard product={product} canEdit={canEdit} />
+        <Card>
+          <CardHeader>
+            <CardTitle>Thông tin</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {product.description ? (
+              <p className="text-sm whitespace-pre-line">{product.description}</p>
+            ) : (
+              <p className="text-muted-foreground text-sm">Chưa có mô tả</p>
+            )}
+            <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+              {specsOf(product).map(({ label, value }) => (
+                <div key={label} className="contents">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd>{value ?? <span className="text-muted-foreground">Chưa nhập</span>}</dd>
+                </div>
+              ))}
+            </dl>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
