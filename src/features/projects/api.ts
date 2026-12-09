@@ -14,8 +14,8 @@ export async function searchProjects(params: ProjectSearchParams): Promise<Page<
   return data
 }
 
-export async function getProjectBoard(): Promise<ProjectBoard> {
-  const { data } = await apiClient.get<ProjectBoard>('/projects/board')
+export async function getProjectBoard(storeId?: number): Promise<ProjectBoard> {
+  const { data } = await apiClient.get<ProjectBoard>('/projects/board', { params: { storeId } })
   return data
 }
 

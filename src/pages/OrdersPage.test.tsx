@@ -1,14 +1,19 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { searchOrders } from '@/features/orders/api'
-import { anOrderSummary, pageOf, signInAs } from '@/test/fixtures'
+import { anOrderSummary, pageOf, signInAs, aStore } from '@/test/fixtures'
 import { renderApp } from '@/test/renderApp'
+import { searchStores } from '@/features/stores/api'
 
 vi.mock('@/features/auth/api')
 vi.mock('@/features/orders/api')
+vi.mock('@/features/stores/api')
 
 describe('OrdersPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(searchStores).mockResolvedValue(
+      pageOf([aStore(), aStore({ id: 2, code: 'HN', name: 'Chi nhánh Hà Nội' })]),
+    )
     vi.mocked(searchOrders).mockResolvedValue(
       pageOf([
         anOrderSummary(),

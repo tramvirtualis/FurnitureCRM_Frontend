@@ -20,6 +20,7 @@ export default function ProjectTable({ projects }: { projects: ProjectSummary[] 
           <TableHead>Dự án</TableHead>
           <TableHead>Khách hàng</TableHead>
           <TableHead>Phụ trách</TableHead>
+          <TableHead>Chi nhánh</TableHead>
           <TableHead>Giai đoạn</TableHead>
           <TableHead className="text-right">Ngân sách</TableHead>
           <TableHead className="text-right">Bàn giao dự kiến</TableHead>
@@ -51,6 +52,7 @@ export default function ProjectTable({ projects }: { projects: ProjectSummary[] 
                 </div>
               </div>
             </TableCell>
+            <TableCell className="text-muted-foreground">{project.storeName}</TableCell>
             <TableCell>
               <ProjectStageBadge stage={project.stage} />
             </TableCell>

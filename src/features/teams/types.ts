@@ -6,6 +6,8 @@ export interface Team {
   // null: nhóm chưa có trưởng nhóm
   managerId: number | null
   managerName: string | null
+  storeId: number
+  storeName: string | null
   memberCount: number
   createdAt: string
 }
@@ -13,6 +15,7 @@ export interface Team {
 export interface TeamRequest {
   name: string
   managerId: number | null
+  storeId: number
 }
 
 export interface TeamSearchParams {

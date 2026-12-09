@@ -5,16 +5,21 @@ import {
   deactivateWarehouse,
   searchWarehouses,
 } from '@/features/inventory/api'
-import { aWarehouse, pageOf, signInAs } from '@/test/fixtures'
+import { aWarehouse, pageOf, signInAs, aStore } from '@/test/fixtures'
 import { problemError } from '@/test/problem'
 import { renderApp } from '@/test/renderApp'
+import { searchStores } from '@/features/stores/api'
 
 vi.mock('@/features/auth/api')
 vi.mock('@/features/inventory/api')
+vi.mock('@/features/stores/api')
 
 describe('WarehousesPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(searchStores).mockResolvedValue(
+      pageOf([aStore(), aStore({ id: 2, code: 'HN', name: 'Chi nhánh Hà Nội' })]),
+    )
     vi.mocked(searchWarehouses).mockResolvedValue(
       pageOf([
         aWarehouse(),
@@ -51,6 +56,7 @@ describe('WarehousesPage', () => {
       code: 'q1',
       name: 'Showroom mới',
       address: null,
+      storeId: null,
     })
   })
 

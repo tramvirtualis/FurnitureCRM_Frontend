@@ -40,11 +40,12 @@ export function useOrders(params: OrderSearchParams) {
 // Số đơn mỗi trạng thái (cùng bộ lọc khách). Mỗi trạng thái một request size=1 lấy totalElements:
 // backend vẫn áp phạm vi xem của từng người, không phải tải hết đơn về trình duyệt.
 // Khóa nằm dưới lists() nên lưu, xác nhận, giao, hủy đơn đều làm mới số đếm
-export function useOrderStatusCounts(customerId?: number) {
+export function useOrderStatusCounts(filter: { customerId?: number; storeId?: number } = {}) {
+  const { customerId, storeId } = filter
   return useQueries({
     queries: ORDER_STATUSES.map((status) => ({
-      queryKey: [...orderKeys.lists(), 'count', { status, customerId }] as const,
-      queryFn: () => searchOrders({ status, customerId, page: 0, size: 1 }),
+      queryKey: [...orderKeys.lists(), 'count', { status, customerId, storeId }] as const,
+      queryFn: () => searchOrders({ status, customerId, storeId, page: 0, size: 1 }),
       select: (page: { totalElements: number }) => page.totalElements,
     })),
     combine: (results) => ({

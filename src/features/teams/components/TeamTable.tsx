@@ -26,6 +26,7 @@ export default function TeamTable({ teams, canManage, onEdit, onDelete }: Props)
       <TableHeader>
         <TableRow>
           <TableHead>Tên nhóm</TableHead>
+          <TableHead>Chi nhánh</TableHead>
           <TableHead>Trưởng nhóm</TableHead>
           <TableHead className="text-right">Thành viên</TableHead>
           {canManage && <TableHead className="w-24" />}
@@ -35,6 +36,7 @@ export default function TeamTable({ teams, canManage, onEdit, onDelete }: Props)
         {teams.map((team) => (
           <TableRow key={team.id}>
             <TableCell className="font-medium">{team.name}</TableCell>
+            <TableCell>{team.storeName ?? `#${team.storeId}`}</TableCell>
             <TableCell>
               {team.managerName ? (
                 <div className="flex items-center gap-2.5">

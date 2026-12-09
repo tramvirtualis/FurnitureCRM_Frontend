@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   Package,
   ShoppingCart,
+  Store,
   UserCog,
   Users,
   UsersRound,
@@ -59,6 +60,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Quản trị',
     items: [
+      { label: 'Chi nhánh', to: '/stores', icon: Store, roles: MANAGERS },
       { label: 'Nhân viên', to: '/users', icon: UserCog, roles: MANAGERS },
       { label: 'Nhóm', to: '/teams', icon: UsersRound, roles: MANAGERS },
     ],

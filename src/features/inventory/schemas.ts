@@ -17,6 +17,8 @@ export const warehouseFormSchema = z.object({
     .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/, 'Mã kho chỉ gồm chữ không dấu, số và . _ -'),
   name: z.string().trim().min(1, 'Vui lòng nhập tên kho').max(150, 'Tối đa 150 ký tự'),
   address: z.string().trim().max(500, 'Tối đa 500 ký tự'),
+  // '' là kho tổng
+  storeId: z.string(),
 })
 
 export type WarehouseFormValues = z.infer<typeof warehouseFormSchema>
@@ -25,12 +27,14 @@ export const toWarehouseForm = (warehouse?: Warehouse): WarehouseFormValues => (
   code: warehouse?.code ?? '',
   name: warehouse?.name ?? '',
   address: warehouse?.address ?? '',
+  storeId: warehouse?.storeId ? String(warehouse.storeId) : '',
 })
 
 export const toWarehouseRequest = (values: WarehouseFormValues): WarehouseRequest => ({
   code: values.code,
   name: values.name,
   address: values.address || null,
+  storeId: values.storeId ? Number(values.storeId) : null,
 })
 
 // Bốn loại phiếu dùng chung một form; trường nào bắt buộc tùy loại

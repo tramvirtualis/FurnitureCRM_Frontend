@@ -6,6 +6,7 @@ import type { InventoryItem, StockMovement, Warehouse } from '@/features/invento
 import type { Order, OrderSummary } from '@/features/orders'
 import type { OrderPayments, Payment } from '@/features/payments'
 import type { Project, ProjectSummary } from '@/features/projects'
+import type { Store } from '@/features/stores'
 import type { ProjectBoard } from '@/features/projects/types'
 import {
   PRODUCT_CATEGORIES,
@@ -176,6 +177,8 @@ export function aWarehouse(overrides: Partial<Warehouse> = {}): Warehouse {
     code: 'Q1',
     name: 'Showroom Quận 1',
     address: '12 Nguyễn Huệ, Quận 1',
+    storeId: 1,
+    storeName: 'Chi nhánh Hồ Chí Minh',
     active: true,
     createdAt: '2026-12-01T03:00:00Z',
     updatedAt: '2026-12-01T03:00:00Z',
@@ -229,6 +232,8 @@ export function anOrder(overrides: Partial<Order> = {}): Order {
     customerName: 'Nguyễn Thị Lan',
     ownerId: 3,
     ownerName: 'Sale A1',
+    storeId: 1,
+    storeName: 'Chi nhánh Hồ Chí Minh',
     status: 'DRAFT',
     subtotal: 27700000,
     discount: 200000,
@@ -282,6 +287,8 @@ export function anOrderSummary(overrides: Partial<OrderSummary> = {}): OrderSumm
     customerName: 'Nguyễn Thị Lan',
     ownerId: 3,
     ownerName: 'Sale A1',
+    storeId: 1,
+    storeName: 'Chi nhánh Hồ Chí Minh',
     status: 'CONFIRMED',
     total: 27500000,
     createdAt: '2026-12-01T03:00:00Z',
@@ -344,6 +351,10 @@ export function aDashboardSummary(overrides: Partial<DashboardSummary> = {}): Da
       { method: 'CASH', amount: 210_000_000 },
       { method: 'BANK_TRANSFER', amount: 300_722_000 },
       { method: 'CARD', amount: 0 },
+    ],
+    revenueByStore: [
+      { storeId: 1, storeName: 'Chi nhánh Hồ Chí Minh', amount: 380_722_000 },
+      { storeId: 2, storeName: 'Chi nhánh Hà Nội', amount: 130_000_000 },
     ],
     receivables: { amount: 41_885_000, orderCount: 7 },
     ordersAwaitingDelivery: 5,
@@ -413,6 +424,8 @@ export function aProjectSummary(overrides: Partial<ProjectSummary> = {}): Projec
     customerName: 'Nguyễn Thị Lan',
     ownerId: 3,
     ownerName: 'Sale A1',
+    storeId: 1,
+    storeName: 'Chi nhánh Hồ Chí Minh',
     designerId: 7,
     designerName: 'Đỗ Ngọc Khánh',
     stage: 'SURVEY',
@@ -474,6 +487,21 @@ export function aProjectBoard(): ProjectBoard {
             : [],
     })),
     cancelledCount: 1,
+  }
+}
+
+export function aStore(overrides: Partial<Store> = {}): Store {
+  return {
+    id: 1,
+    code: 'HCM',
+    name: 'Chi nhánh Hồ Chí Minh',
+    address: '12 Nguyễn Huệ, Quận 1',
+    phone: '028 3822 1234',
+    openingHours: '8:30 - 21:00',
+    active: true,
+    createdAt: '2026-12-01T03:00:00Z',
+    updatedAt: '2026-12-01T03:00:00Z',
+    ...overrides,
   }
 }
 

@@ -28,6 +28,8 @@ export const orderFormSchema = z
   .object({
     customerId: z.string().min(1, 'Vui lòng chọn khách hàng'),
     customerLabel: z.string(),
+    // '' là theo chi nhánh của nhóm sale phụ trách
+    storeId: z.string(),
     discount: moneyField,
     note: z.string().trim().max(1000, 'Tối đa 1000 ký tự'),
     lines: z.array(lineSchema).min(1, 'Cần ít nhất một dòng hàng').max(100),
@@ -61,6 +63,7 @@ export const emptyLine: OrderLineFormValues = {
 export const emptyOrderForm = (customer?: { id: number; label: string }): OrderFormValues => ({
   customerId: customer ? String(customer.id) : '',
   customerLabel: customer?.label ?? '',
+  storeId: '',
   discount: '',
   note: '',
   lines: [emptyLine],
@@ -69,6 +72,7 @@ export const emptyOrderForm = (customer?: { id: number; label: string }): OrderF
 export const toOrderForm = (order: Order): OrderFormValues => ({
   customerId: String(order.customerId),
   customerLabel: order.customerName ?? `Khách #${order.customerId}`,
+  storeId: String(order.storeId),
   discount: order.discount ? String(order.discount) : '',
   note: order.note ?? '',
   lines: order.lines.map((line) => ({
@@ -82,6 +86,7 @@ export const toOrderForm = (order: Order): OrderFormValues => ({
 
 export const toOrderRequest = (values: OrderFormValues): OrderRequest => ({
   customerId: Number(values.customerId),
+  storeId: values.storeId ? Number(values.storeId) : null,
   discount: parsePrice(values.discount) ?? 0,
   note: values.note || null,
   lines: values.lines.map((line) => ({

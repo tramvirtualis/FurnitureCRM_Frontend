@@ -1,14 +1,19 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { getDashboardSummary } from '@/features/dashboard/api'
-import { aDashboardSummary, signInAs } from '@/test/fixtures'
+import { aDashboardSummary, signInAs, aStore, pageOf } from '@/test/fixtures'
 import { renderApp } from '@/test/renderApp'
+import { searchStores } from '@/features/stores/api'
 
 vi.mock('@/features/auth/api')
 vi.mock('@/features/dashboard/api')
+vi.mock('@/features/stores/api')
 
 describe('DashboardPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(searchStores).mockResolvedValue(
+      pageOf([aStore(), aStore({ id: 2, code: 'HN', name: 'Chi nhánh Hà Nội' })]),
+    )
     vi.mocked(getDashboardSummary).mockResolvedValue(aDashboardSummary())
   })
 
@@ -168,5 +173,35 @@ describe('DashboardPage', () => {
     expect(screen.getAllByText('Chưa có đơn')).toHaveLength(2)
     expect(screen.getByText('Chưa có đơn nào được giao trong 6 tháng.')).toBeInTheDocument()
     expect(screen.queryByText(/^0 ngày/)).not.toBeInTheDocument()
+  })
+
+  it('lọc theo chi nhánh: gửi chi nhánh lên API, giữ chi nhánh trên link sang đơn hàng, làm nổi chi nhánh đang xem', async () => {
+    signInAs('ADMIN')
+    renderApp('/?storeId=2')
+
+    const byStore = await screen.findByRole('list', { name: 'Doanh thu theo chi nhánh' })
+    expect(getDashboardSummary).toHaveBeenCalledWith(2)
+    const [hcm, hanoi] = within(byStore).getAllByRole('listitem') as [HTMLElement, HTMLElement]
+    expect(hcm).toHaveTextContent(/Chi nhánh Hồ Chí Minh.*380,7 tr/)
+    expect(hanoi).toHaveTextContent(/Chi nhánh Hà Nội.*130 tr/)
+    expect(within(hcm).getByText('Chi nhánh Hồ Chí Minh')).toHaveClass('text-muted-foreground')
+    expect(within(hanoi).getByText('Chi nhánh Hà Nội')).toHaveClass('font-medium')
+    expect(screen.getByRole('link', { name: /Đơn chờ giao/ })).toHaveAttribute(
+      'href',
+      '/orders?status=CONFIRMED&storeId=2',
+    )
+  })
+
+  it('công ty một chi nhánh thì không có thẻ so sánh chi nhánh', async () => {
+    signInAs('ADMIN')
+    vi.mocked(getDashboardSummary).mockResolvedValue(
+      aDashboardSummary({
+        revenueByStore: [{ storeId: 1, storeName: 'Chi nhánh chính', amount: 510_722_000 }],
+      }),
+    )
+    renderApp('/')
+
+    expect(await screen.findAllByText('Tiền thu theo hình thức')).not.toHaveLength(0)
+    expect(screen.queryByText('Doanh thu theo chi nhánh')).not.toBeInTheDocument()
   })
 })

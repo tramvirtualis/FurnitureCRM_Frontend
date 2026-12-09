@@ -12,6 +12,7 @@ import {
   useOrders,
   useOrderStatusCounts,
 } from '@/features/orders'
+import { StoreFilter } from '@/features/stores'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 
 const PAGE_SIZE = 20
@@ -21,15 +22,17 @@ export default function OrdersPage() {
   const filters = useUrlFilters()
   const status = ORDER_STATUSES.find((s) => s === filters.get('status'))
   const customerId = filters.get('customerId') ? Number(filters.get('customerId')) : undefined
+  const storeId = filters.get('storeId') ? Number(filters.get('storeId')) : undefined
 
   const query = useOrders({
     status,
     customerId,
+    storeId,
     page: filters.page,
     size: PAGE_SIZE,
   })
-  const overview = useOrderStatusCounts(customerId)
-  const hasFilters = !!(status || customerId)
+  const overview = useOrderStatusCounts({ customerId, storeId })
+  const hasFilters = !!(status || customerId || storeId)
 
   return (
     <div className="flex flex-col gap-6">
@@ -61,6 +64,10 @@ export default function OrdersPage() {
 
       <Card>
         <CardContent className="flex flex-col gap-4">
+          <StoreFilter
+            value={filters.get('storeId')}
+            onChange={(value) => filters.update({ storeId: value || undefined })}
+          />
           <PagedList
             query={query}
             loadingLabel="Đang tải danh sách đơn..."

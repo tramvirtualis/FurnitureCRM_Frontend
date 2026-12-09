@@ -20,6 +20,7 @@ export default function OrderTable({ orders }: { orders: OrderSummary[] }) {
           <TableHead>Đơn hàng</TableHead>
           <TableHead>Khách hàng</TableHead>
           <TableHead>Phụ trách</TableHead>
+          <TableHead>Chi nhánh</TableHead>
           <TableHead>Trạng thái</TableHead>
           <TableHead className="text-right">Tổng tiền</TableHead>
         </TableRow>
@@ -49,6 +50,7 @@ export default function OrderTable({ orders }: { orders: OrderSummary[] }) {
               )}
             </TableCell>
             <TableCell className="text-muted-foreground">{order.ownerName}</TableCell>
+            <TableCell className="text-muted-foreground">{order.storeName}</TableCell>
             <TableCell>
               <OrderStatusBadge status={order.status} />
             </TableCell>
