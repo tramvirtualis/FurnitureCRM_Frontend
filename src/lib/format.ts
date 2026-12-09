@@ -27,6 +27,13 @@ export function formatCompactVND(amount: number): string {
   return compactFormatter.format(amount)
 }
 
+const daysFormatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
+
+// Số ngày có một chữ số thập phân: 1.5 → "1,5 ngày"
+export function formatDays(days: number): string {
+  return `${daysFormatter.format(days)} ngày`
+}
+
 // Mốc thời gian từ backend (ISO, UTC) hiển thị theo giờ Việt Nam
 export function formatDateTime(
   iso: string | null | undefined,

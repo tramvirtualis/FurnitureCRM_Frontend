@@ -1,4 +1,4 @@
-import { formatCompactVND, formatDateTime, formatVND } from '@/lib/format'
+import { formatCompactVND, formatDateTime, formatDays, formatVND } from '@/lib/format'
 
 // Intl dùng khoảng trắng không ngắt (U+00A0) trước ₫; chuẩn hóa để so sánh dễ đọc
 const normalize = (s: string) => s.replace(/\s/g, ' ')
@@ -35,5 +35,12 @@ describe('formatCompactVND', () => {
     expect(formatCompactVND(1_250_000_000)).toBe('1,3 tỷ')
     expect(formatCompactVND(50_000_000)).toBe('50 tr')
     expect(formatCompactVND(0)).toBe('0')
+  })
+})
+
+describe('formatDays', () => {
+  it('một chữ số thập phân, dấu phẩy kiểu Việt Nam', () => {
+    expect(formatDays(1.5)).toBe('1,5 ngày')
+    expect(formatDays(6)).toBe('6 ngày')
   })
 })

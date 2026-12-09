@@ -95,7 +95,9 @@ describe('DashboardPage', () => {
     expect(await screen.findByText(/Tháng này chưa có phiếu thu/)).toHaveTextContent(
       /Cả tháng trước thu 132\.000\.000/,
     )
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('progressbar', { name: /so với cả tháng trước/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('cơ cấu tiền thu và nguồn khách: đủ mọi nhóm kèm số và phần trăm', async () => {
@@ -114,5 +116,57 @@ describe('DashboardPage', () => {
     expect(within(bySource).getByRole('row', { name: /Facebook/ })).toHaveTextContent(
       'Facebook8 khách27%',
     )
+  })
+
+  it('chuyển đổi khách, thời gian xử lý đơn và tỷ lệ thu tiền', async () => {
+    signInAs('MANAGER', 2)
+    renderApp('/')
+
+    // 12/25 khách mới đã mua
+    expect(await screen.findByText('48%')).toBeInTheDocument()
+    expect(
+      screen.getByText('Còn 11 khách đang chăm sóc, 2 khách ngừng chăm sóc.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('12,5 ngày')).toBeInTheDocument()
+    // Tổng hai giai đoạn: 0,6 + 6,1 ngày
+    expect(screen.getByText('6,7 ngày')).toBeInTheDocument()
+    expect(screen.getByText('Xác nhận → giao hàng').parentElement).toHaveTextContent(
+      '6,1 ngày22 đơn',
+    )
+    expect(
+      screen.getByRole('progressbar', { name: 'Tỷ lệ đã thu của đơn đã giao' }),
+    ).toHaveAttribute('aria-valuenow', '92')
+    expect(screen.getByText('Còn 39 tr chưa thu ở các đơn đã giao.')).toBeInTheDocument()
+  })
+
+  it('chưa có dữ liệu để đo thì nói rõ, không hiện 0 ngày', async () => {
+    signInAs('SALE', 3)
+    vi.mocked(getDashboardSummary).mockResolvedValue(
+      aDashboardSummary({
+        customerFunnel: {
+          total: 0,
+          leads: 0,
+          customers: 0,
+          inactive: 0,
+          convertedThisMonth: 0,
+          convertedLastMonth: 0,
+          avgDaysToConvert: null,
+        },
+        orderCycle: {
+          avgDaysToConfirm: null,
+          confirmedCount: 0,
+          avgDaysToDeliver: null,
+          deliveredCount: 0,
+        },
+        collection: { billed: 0, collected: 0, orderCount: 0 },
+      }),
+    )
+    renderApp('/')
+
+    expect(await screen.findByText('Chưa có khách mới trong 6 tháng.')).toBeInTheDocument()
+    expect(screen.getByText('Chưa đủ dữ liệu')).toBeInTheDocument()
+    expect(screen.getAllByText('Chưa có đơn')).toHaveLength(2)
+    expect(screen.getByText('Chưa có đơn nào được giao trong 6 tháng.')).toBeInTheDocument()
+    expect(screen.queryByText(/^0 ngày/)).not.toBeInTheDocument()
   })
 })
