@@ -1,12 +1,14 @@
 import { apiClient } from '@/lib/apiClient'
 import type { Page } from '@/types/api'
 import type {
+  DesignMilestone,
   Project,
   ProjectBoard,
   ProjectRequest,
   ProjectSearchParams,
   ProjectStage,
   ProjectSummary,
+  ProjectType,
 } from './types'
 
 export async function searchProjects(params: ProjectSearchParams): Promise<Page<ProjectSummary>> {
@@ -14,8 +16,10 @@ export async function searchProjects(params: ProjectSearchParams): Promise<Page<
   return data
 }
 
-export async function getProjectBoard(storeId?: number): Promise<ProjectBoard> {
-  const { data } = await apiClient.get<ProjectBoard>('/projects/board', { params: { storeId } })
+export async function getProjectBoard(type: ProjectType, storeId?: number): Promise<ProjectBoard> {
+  const { data } = await apiClient.get<ProjectBoard>('/projects/board', {
+    params: { type, storeId },
+  })
   return data
 }
 
@@ -34,13 +38,45 @@ export async function updateProject(id: number, body: ProjectRequest): Promise<P
   return data
 }
 
-// Chỉ sang giai đoạn liền sau, hoặc lùi về giai đoạn liền trước kèm lý do
+// Chỉ sang giai đoạn liền sau, hoặc lùi về giai đoạn liền trước kèm lý do.
+// warrantyUntil chỉ dùng khi bàn giao thi công; bỏ trống là 12 tháng
 export async function changeProjectStage(
   id: number,
   stage: ProjectStage,
   note: string | null,
+  warrantyUntil: string | null = null,
 ): Promise<Project> {
-  const { data } = await apiClient.post<Project>(`/projects/${id}/stage`, { stage, note })
+  const { data } = await apiClient.post<Project>(`/projects/${id}/stage`, {
+    stage,
+    note,
+    warrantyUntil,
+  })
+  return data
+}
+
+// Ghi khách duyệt một mốc thiết kế (chỉ khi dự án đang ở giai đoạn thiết kế)
+export async function approveMilestone(
+  id: number,
+  milestone: DesignMilestone,
+  note: string | null,
+): Promise<Project> {
+  const { data } = await apiClient.post<Project>(
+    `/projects/${id}/milestones/${milestone}/approve`,
+    { note },
+  )
+  return data
+}
+
+// Ghi khách yêu cầu sửa một mốc; mốc đã duyệt cũng quay về chưa duyệt
+export async function requestRevision(
+  id: number,
+  milestone: DesignMilestone,
+  note: string,
+): Promise<Project> {
+  const { data } = await apiClient.post<Project>(
+    `/projects/${id}/milestones/${milestone}/revisions`,
+    { note },
+  )
   return data
 }
 

@@ -7,7 +7,7 @@ import type { Order, OrderSummary } from '@/features/orders'
 import type { OrderPayments, Payment } from '@/features/payments'
 import type { Project, ProjectSummary } from '@/features/projects'
 import type { Store } from '@/features/stores'
-import type { ProjectBoard } from '@/features/projects/types'
+import { PIPELINES, type ProjectBoard } from '@/features/projects/types'
 import {
   PRODUCT_CATEGORIES,
   type CategoryAttributes,
@@ -428,10 +428,12 @@ export function aProjectSummary(overrides: Partial<ProjectSummary> = {}): Projec
     storeName: 'Chi nhánh Hồ Chí Minh',
     designerId: 7,
     designerName: 'Đỗ Ngọc Khánh',
+    type: 'DESIGN_AND_BUILD',
     stage: 'SURVEY',
     stageEnteredAt: '2026-12-01T03:00:00Z',
     budget: 450_000_000,
     expectedHandoverDate: '2027-03-15',
+    warrantyUntil: null,
     updatedAt: '2026-12-01T03:00:00Z',
     ...overrides,
   }
@@ -453,6 +455,15 @@ export function aProject(overrides: Partial<Project> = {}): Project {
         changedAt: '2026-12-01T03:00:00Z',
       },
     ],
+    milestones: (['LAYOUT_2D', 'RENDER_3D', 'TECHNICAL_DRAWINGS'] as const).map((milestone) => ({
+      milestone,
+      approved: false,
+      revisionCount: 0,
+      approvedAt: null,
+      approvedById: null,
+      approvedByName: null,
+    })),
+    milestoneHistory: [],
     createdById: 3,
     createdByName: 'Sale A1',
     createdAt: '2026-12-01T03:00:00Z',
@@ -463,17 +474,8 @@ export function aProject(overrides: Partial<Project> = {}): Project {
 // Bảng: 2 dự án ở khảo sát, 1 ở thiết kế, 1 đã hủy
 export function aProjectBoard(): ProjectBoard {
   return {
-    columns: (
-      [
-        'SURVEY',
-        'DESIGN',
-        'QUOTATION',
-        'CONTRACT',
-        'PRODUCTION',
-        'INSTALLATION',
-        'HANDOVER',
-      ] as const
-    ).map((stage) => ({
+    type: 'DESIGN_AND_BUILD',
+    columns: PIPELINES.DESIGN_AND_BUILD.map((stage) => ({
       stage,
       count: stage === 'SURVEY' ? 2 : stage === 'DESIGN' ? 1 : 0,
       projects:

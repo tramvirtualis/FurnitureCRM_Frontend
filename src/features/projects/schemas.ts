@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { parsePrice } from '@/features/products/schemas'
-import type { Project, ProjectRequest } from './types'
+import { PROJECT_TYPES, type Project, type ProjectRequest } from './types'
 
 // Khớp ProjectRequest bên backend; id giữ dạng chuỗi cho ô chọn, '' là chưa chọn
 export const projectFormSchema = z.object({
   name: z.string().trim().min(1, 'Vui lòng nhập tên dự án').max(200, 'Tối đa 200 ký tự'),
+  type: z.enum(PROJECT_TYPES),
   customerId: z.string().min(1, 'Vui lòng chọn khách hàng'),
   // Hiện lại tên khách đã chọn; không gửi lên backend
   customerLabel: z.string(),
@@ -27,6 +28,7 @@ export type ProjectFormValues = z.infer<typeof projectFormSchema>
 
 export const emptyProjectForm = (customer?: { id: number; label: string }): ProjectFormValues => ({
   name: '',
+  type: 'DESIGN_AND_BUILD',
   customerId: customer ? String(customer.id) : '',
   customerLabel: customer?.label ?? '',
   storeId: '',
@@ -39,6 +41,7 @@ export const emptyProjectForm = (customer?: { id: number; label: string }): Proj
 
 export const toProjectForm = (project: Project): ProjectFormValues => ({
   name: project.name,
+  type: project.type,
   customerId: String(project.customerId),
   customerLabel: project.customerName ?? `Khách #${project.customerId}`,
   storeId: String(project.storeId),
@@ -51,6 +54,7 @@ export const toProjectForm = (project: Project): ProjectFormValues => ({
 
 export const toProjectRequest = (values: ProjectFormValues): ProjectRequest => ({
   name: values.name,
+  type: values.type,
   customerId: Number(values.customerId),
   storeId: values.storeId ? Number(values.storeId) : null,
   designerId: values.designerId ? Number(values.designerId) : null,

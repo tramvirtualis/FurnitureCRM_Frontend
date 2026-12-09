@@ -2,13 +2,13 @@ import { Check, X } from 'lucide-react'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { daysInStage, PROJECT_STAGE_LABELS } from '../labels'
-import { PIPELINE_STAGES, type Project } from '../types'
+import { PIPELINES, type ProjectStage, type Project } from '../types'
 import { PROJECT_STAGE_ICONS } from './ProjectStageBadge'
 
 type StepState = 'done' | 'current' | 'upcoming'
 
 /**
- * Bảy giai đoạn theo thứ tự, bước đã qua có dấu tích và ngày vào, bước hiện tại có số ngày đã nằm ở đó.
+ * Các giai đoạn theo quy trình của loại dự án, bước đã qua có dấu tích và ngày vào, bước hiện tại có số ngày đã nằm ở đó.
  * Dự án hủy thì đánh dấu hủy ở giai đoạn đang làm dở lúc hủy.
  */
 export default function ProjectStageStepper({ project }: { project: Project }) {
@@ -17,16 +17,19 @@ export default function ProjectStageStepper({ project }: { project: Project }) {
   const active = cancelled
     ? (project.history.findLast((change) => change.toStage === 'CANCELLED')?.fromStage ?? 'SURVEY')
     : project.stage
-  const activeIndex = PIPELINE_STAGES.indexOf(active as (typeof PIPELINE_STAGES)[number])
+  const pipeline = PIPELINES[project.type]
+  const activeIndex = (pipeline as readonly ProjectStage[]).indexOf(active)
+  // Bước cuối (bàn giao thiết kế hoặc thi công) đã tới là xong, không còn "đang làm"
+  const finished = project.stage === pipeline[pipeline.length - 1]
   // Lần vào gần nhất của mỗi giai đoạn (lùi rồi tiến lại thì lấy lần sau)
   const enteredAt = (stage: string) =>
     project.history.findLast((change) => change.toStage === stage)?.changedAt ?? null
 
   return (
     <ol aria-label="Giai đoạn dự án" className="flex gap-1 overflow-x-auto pb-1">
-      {PIPELINE_STAGES.map((stage, index) => {
+      {pipeline.map((stage, index) => {
         const state: StepState =
-          index < activeIndex || (stage === 'HANDOVER' && project.stage === 'HANDOVER')
+          index < activeIndex || (finished && index === activeIndex)
             ? 'done'
             : index === activeIndex
               ? 'current'
@@ -40,7 +43,7 @@ export default function ProjectStageStepper({ project }: { project: Project }) {
             aria-current={state === 'current' && !cancelled ? 'step' : undefined}
             className="relative flex min-w-28 flex-1 flex-col items-center gap-1.5 text-center"
           >
-            {index < PIPELINE_STAGES.length - 1 && (
+            {index < pipeline.length - 1 && (
               <span
                 aria-hidden
                 className={cn(

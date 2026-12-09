@@ -54,7 +54,7 @@ describe('ProjectsPage', () => {
     expect(changeProjectStage).not.toHaveBeenCalled()
 
     drag(cardOf('DA000001'), column(/^Thiết kế/))
-    await waitFor(() => expect(changeProjectStage).toHaveBeenCalledWith(1, 'DESIGN', null))
+    await waitFor(() => expect(changeProjectStage).toHaveBeenCalledWith(1, 'DESIGN', null, null))
   })
 
   it('kéo lùi về cột trước phải ghi lý do', async () => {
@@ -73,7 +73,7 @@ describe('ProjectsPage', () => {
     })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lùi giai đoạn' }))
     await waitFor(() =>
-      expect(changeProjectStage).toHaveBeenCalledWith(3, 'SURVEY', 'Khách đổi mặt bằng'),
+      expect(changeProjectStage).toHaveBeenCalledWith(3, 'SURVEY', 'Khách đổi mặt bằng', null),
     )
   })
 
@@ -105,10 +105,23 @@ describe('ProjectsPage', () => {
     signInAs('MANAGER', 2)
     renderApp('/projects?storeId=2')
 
-    await waitFor(() => expect(getProjectBoard).toHaveBeenCalledWith(2))
+    await waitFor(() => expect(getProjectBoard).toHaveBeenCalledWith('DESIGN_AND_BUILD', 2))
     fireEvent.click(await screen.findByRole('button', { name: 'Danh sách' }))
     await waitFor(() =>
       expect(vi.mocked(searchProjects).mock.lastCall?.[0]).toMatchObject({ storeId: 2 }),
     )
+  })
+
+  it('mỗi loại dự án một bảng: chuyển sang bảng chỉ thiết kế', async () => {
+    signInAs('SALE', 3)
+    renderApp('/projects')
+
+    const tabs = await screen.findByRole('group', { name: 'Loại dự án' })
+    expect(within(tabs).getByRole('button', { name: 'Thiết kế và thi công' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    fireEvent.click(within(tabs).getByRole('button', { name: 'Chỉ thiết kế' }))
+    await waitFor(() => expect(getProjectBoard).toHaveBeenLastCalledWith('DESIGN_ONLY', undefined))
   })
 })
