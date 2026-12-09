@@ -16,6 +16,17 @@ export function formatVND(amount: number | string | null | undefined): string {
   return Number.isFinite(value) ? vndFormatter.format(value) : ''
 }
 
+const compactFormatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
+
+// Tiền rút gọn cho trục biểu đồ, ô số liệu: 137912000 → "137,9 tr", 1250000000 → "1,3 tỷ"
+export function formatCompactVND(amount: number): string {
+  const abs = Math.abs(amount)
+  if (abs >= 1_000_000_000) return `${compactFormatter.format(amount / 1_000_000_000)} tỷ`
+  if (abs >= 1_000_000) return `${compactFormatter.format(amount / 1_000_000)} tr`
+  if (abs >= 1_000) return `${compactFormatter.format(amount / 1_000)} nghìn`
+  return compactFormatter.format(amount)
+}
+
 // Mốc thời gian từ backend (ISO, UTC) hiển thị theo giờ Việt Nam
 export function formatDateTime(
   iso: string | null | undefined,

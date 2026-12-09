@@ -57,6 +57,18 @@
   --chart-stage-2: var(--brand-600);
   --chart-stage-3: var(--brand-900);
   --chart-neutral: var(--neutral-400);
+  /*
+   * Nhóm không theo thứ tự (hình thức thanh toán, nguồn khách...): xanh dương, đỏ hồng, vàng, xanh lá, tím.
+   * Gán theo thứ tự cố định, không xoay vòng; nhóm "Khác" dùng --chart-neutral. Đỏ hồng và xanh lá ở đây
+   * khác hẳn màu trạng thái (destructive, success) để không ai đọc thành "lỗi" hay "tốt".
+   * Đã kiểm bằng validate_palette: đủ khoảng sáng, độ đậm màu, các cặp kề nhau phân biệt được kể cả khi mù màu
+   * (đỏ hồng không đứng cạnh xanh lá).
+   */
+  --chart-cat-1: #2f6fd0;
+  --chart-cat-2: #e2566b;
+  --chart-cat-3: #e0a41b;
+  --chart-cat-4: #2a9d7f;
+  --chart-cat-5: #8a63d2;
   --illustration-1: var(--brand-100);
   --illustration-2: var(--brand-200);
   --illustration-3: var(--brand-300);
@@ -119,6 +131,13 @@
   --chart-stage-2: color-mix(in oklab, var(--brand-400), white 6%);
   --chart-stage-3: color-mix(in oklab, var(--brand-400), white 52%);
   --chart-neutral: var(--neutral-600);
+  /* Bộ riêng cho nền tối, đã kiểm với nền thẻ tối; cặp vàng và đỏ hồng ở mức tối thiểu cho người mù màu,
+     luôn có khe hở và chú thích ghi tên đi kèm */
+  --chart-cat-1: #4f88dc;
+  --chart-cat-2: #e06a7b;
+  --chart-cat-3: #b38628;
+  --chart-cat-4: #33a184;
+  --chart-cat-5: #9379d6;
   --logo: var(--brand-800);
 
   --sidebar: color-mix(in oklab, var(--neutral-950), black 30%);

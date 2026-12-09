@@ -1,4 +1,4 @@
-import { formatDateTime, formatVND } from '@/lib/format'
+import { formatCompactVND, formatDateTime, formatVND } from '@/lib/format'
 
 // Intl dùng khoảng trắng không ngắt (U+00A0) trước ₫; chuẩn hóa để so sánh dễ đọc
 const normalize = (s: string) => s.replace(/\s/g, ' ')
@@ -26,5 +26,14 @@ describe('formatVND', () => {
 describe('formatDateTime', () => {
   it('đổi giờ UTC sang giờ Việt Nam', () => {
     expect(formatDateTime('2026-01-15T03:30:00Z')).toBe('15/01/2026 10:30')
+  })
+})
+
+describe('formatCompactVND', () => {
+  it('rút gọn theo triệu, tỷ với dấu phẩy thập phân kiểu Việt Nam', () => {
+    expect(formatCompactVND(137_912_000)).toBe('137,9 tr')
+    expect(formatCompactVND(1_250_000_000)).toBe('1,3 tỷ')
+    expect(formatCompactVND(50_000_000)).toBe('50 tr')
+    expect(formatCompactVND(0)).toBe('0')
   })
 })

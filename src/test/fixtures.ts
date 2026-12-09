@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/features/auth/api'
 import type { CurrentUser, Role } from '@/features/auth'
 import type { Customer } from '@/features/customers'
+import type { DashboardSummary } from '@/features/dashboard'
 import type { InventoryItem, StockMovement, Warehouse } from '@/features/inventory'
 import type { Order, OrderSummary } from '@/features/orders'
 import type { OrderPayments, Payment } from '@/features/payments'
@@ -318,6 +319,69 @@ export function anOrderPayments(overrides: Partial<OrderPayments> = {}): OrderPa
     remaining: 17500000,
     status: 'PARTIALLY_PAID',
     payments: [aPayment()],
+    ...overrides,
+  }
+}
+
+// Số liệu tổng quan mẫu: tháng này đã thu 99 triệu, bằng 75% cả tháng trước (132 triệu)
+export function aDashboardSummary(overrides: Partial<DashboardSummary> = {}): DashboardSummary {
+  return {
+    revenue: {
+      months: [
+        { month: '2026-07', amount: 0 },
+        { month: '2026-08', amount: 92_775_000 },
+        { month: '2026-09', amount: 104_810_000 },
+        { month: '2026-10', amount: 182_137_000 },
+        { month: '2026-11', amount: 132_000_000 },
+        { month: '2026-12', amount: 99_000_000 },
+      ],
+      thisMonth: 99_000_000,
+      lastMonth: 132_000_000,
+    },
+    revenueByMethod: [
+      { method: 'CASH', amount: 210_000_000 },
+      { method: 'BANK_TRANSFER', amount: 300_722_000 },
+      { method: 'CARD', amount: 0 },
+    ],
+    receivables: { amount: 41_885_000, orderCount: 7 },
+    ordersAwaitingDelivery: 5,
+    refundsDue: { amount: 10_000_000, orderCount: 1 },
+    newCustomers: { thisMonth: 9, lastMonth: 6 },
+    customersBySource: [
+      { source: 'FACEBOOK', count: 8 },
+      { source: 'TIKTOK', count: 4 },
+      { source: 'WEBSITE', count: 6 },
+      { source: 'REFERRAL', count: 4 },
+      { source: 'SHOWROOM', count: 7 },
+      { source: 'OTHER', count: 1 },
+    ],
+    lowStock: {
+      threshold: 3,
+      count: 6,
+      items: [
+        {
+          variantId: 9,
+          sku: 'GH-MIA-DEN',
+          productId: 4,
+          productName: 'Ghế ăn Mia',
+          variantName: 'Đen',
+          warehouseId: 3,
+          warehouseName: 'Showroom Hà Nội',
+          available: 0,
+        },
+        {
+          variantId: 2,
+          sku: 'SF-ELBA-XAM-28',
+          productId: 1,
+          productName: 'Sofa góc Elba',
+          variantName: 'Xám, 2m8',
+          warehouseId: 3,
+          warehouseName: 'Showroom Hà Nội',
+          available: 2,
+        },
+      ],
+    },
+    onboarding: { hasProducts: true, hasStock: true, hasOrders: true },
     ...overrides,
   }
 }
