@@ -42,6 +42,26 @@ export interface DashboardSummary {
   newCustomers: { thisMonth: number; lastMonth: number }
   // Khách đang chăm sóc theo nguồn; đủ mọi nguồn, thứ tự cố định
   customersBySource: { source: CustomerSource; count: number }[]
+  // Khách tạo trong 6 tháng theo trạng thái hiện tại; số chuyển thành đã mua lấy từ lịch sử trạng thái
+  customerFunnel: {
+    total: number
+    leads: number
+    customers: number
+    inactive: number
+    convertedThisMonth: number
+    convertedLastMonth: number
+    // null: chưa có lần chuyển đổi nào để đo (khác với 0 ngày)
+    avgDaysToConvert: number | null
+  }
+  // Thời gian xử lý đơn trong 6 tháng (ngày); null khi chưa có đơn để đo
+  orderCycle: {
+    avgDaysToConfirm: number | null
+    confirmedCount: number
+    avgDaysToDeliver: number | null
+    deliveredCount: number
+  }
+  // Đơn đã giao trong 6 tháng: tổng phải thu và đã thu
+  collection: { billed: number; collected: number; orderCount: number }
   lowStock: { threshold: number; count: number; items: LowStockItem[] }
   onboarding: { hasProducts: boolean; hasStock: boolean; hasOrders: boolean }
 }

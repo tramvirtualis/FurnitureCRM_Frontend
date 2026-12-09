@@ -355,6 +355,22 @@ export function aDashboardSummary(overrides: Partial<DashboardSummary> = {}): Da
       { source: 'SHOWROOM', count: 7 },
       { source: 'OTHER', count: 1 },
     ],
+    customerFunnel: {
+      total: 25,
+      leads: 11,
+      customers: 12,
+      inactive: 2,
+      convertedThisMonth: 3,
+      convertedLastMonth: 2,
+      avgDaysToConvert: 12.5,
+    },
+    orderCycle: {
+      avgDaysToConfirm: 0.6,
+      confirmedCount: 27,
+      avgDaysToDeliver: 6.1,
+      deliveredCount: 22,
+    },
+    collection: { billed: 489_000_000, collected: 450_000_000, orderCount: 22 },
     lowStock: {
       threshold: 3,
       count: 6,

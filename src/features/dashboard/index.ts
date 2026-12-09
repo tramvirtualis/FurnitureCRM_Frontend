@@ -1,4 +1,5 @@
 export { CustomersBySourceCard, RevenueByMethodCard } from './components/BreakdownCards'
+export { CollectionCard, CustomerFunnelCard, OrderCycleCard } from './components/PerformanceCards'
 export { default as GettingStarted } from './components/GettingStarted'
 export { default as LowStockCard } from './components/LowStockCard'
 export { default as RevenueCard } from './components/RevenueCard'

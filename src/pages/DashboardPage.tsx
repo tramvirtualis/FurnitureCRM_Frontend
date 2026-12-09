@@ -7,9 +7,12 @@ import PageHeader from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
 import { useCurrentUser, type Role } from '@/features/auth'
 import {
+  CollectionCard,
+  CustomerFunnelCard,
   CustomersBySourceCard,
   GettingStarted,
   LowStockCard,
+  OrderCycleCard,
   RevenueByMethodCard,
   RevenueCard,
   StatTile,
@@ -98,6 +101,12 @@ export default function DashboardPage() {
               <RevenueCard revenue={data.revenue} />
             </div>
             <LowStockCard lowStock={data.lowStock} />
+          </div>
+
+          <div className="grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <CustomerFunnelCard funnel={data.customerFunnel} />
+            <OrderCycleCard cycle={data.orderCycle} />
+            <CollectionCard collection={data.collection} />
           </div>
 
           <div className="grid items-start gap-6 md:grid-cols-2">
