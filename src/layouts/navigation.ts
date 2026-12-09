@@ -44,7 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Dự án',
     items: [
-      { label: 'Dự án', icon: FolderKanban },
+      { label: 'Dự án', to: '/projects', icon: FolderKanban },
       { label: 'Báo giá', icon: FileText },
     ],
   },

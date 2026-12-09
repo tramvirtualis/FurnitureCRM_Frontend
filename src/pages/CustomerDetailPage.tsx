@@ -22,6 +22,12 @@ import {
   useDeleteCustomer,
 } from '@/features/customers'
 import { ORDER_ROLES } from '@/features/orders'
+import {
+  canManageProjects,
+  ProjectFormDialog,
+  ProjectTable,
+  useProjects,
+} from '@/features/projects'
 import { getProblemDetail } from '@/lib/apiClient'
 import { formatDateTime } from '@/lib/format'
 
@@ -41,6 +47,7 @@ export default function CustomerDetailPage() {
   const { data: currentUser } = useCurrentUser()
   const deleteMutation = useDeleteCustomer()
   const [editing, setEditing] = useState(false)
+  const [creatingProject, setCreatingProject] = useState(false)
   // Ô cần đặt con trỏ khi mở form sửa từ thước hồ sơ
   const [editFocus, setEditFocus] = useState<string | undefined>()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -165,7 +172,11 @@ export default function CustomerDetailPage() {
         <TabsContent value="projects">
           <Card>
             <CardContent>
-              <EmptyState title="Dự án của khách sẽ hiện ở đây" description="Sắp có." />
+              <CustomerProjects
+                customerId={customer.id}
+                canCreate={canManageProjects(currentUser?.role)}
+                onCreate={() => setCreatingProject(true)}
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -181,6 +192,12 @@ export default function CustomerDetailPage() {
         </TabsContent>
       </Tabs>
 
+      <ProjectFormDialog
+        open={creatingProject}
+        onOpenChange={setCreatingProject}
+        customer={{ id: customer.id, label: customer.fullName }}
+        onSaved={(project) => navigate(`/projects/${project.id}`)}
+      />
       <CustomerFormDialog
         open={editing}
         onOpenChange={setEditing}
@@ -207,6 +224,36 @@ function InfoItem({ label, children }: { label: string; children: ReactNode }) {
       <dd className="mt-0.5">
         {children || <span className="text-muted-foreground">Chưa có</span>}
       </dd>
+    </div>
+  )
+}
+
+// Dự án của khách, mới cập nhật trước; tối đa 20 dự án (một khách hiếm khi có nhiều hơn)
+function CustomerProjects({
+  customerId,
+  canCreate,
+  onCreate,
+}: {
+  customerId: number
+  canCreate: boolean
+  onCreate: () => void
+}) {
+  const { data, isPending, isError, refetch } = useProjects({ customerId, page: 0, size: 20 })
+  const create = canCreate ? (
+    <Button size="sm" onClick={onCreate}>
+      Tạo dự án
+    </Button>
+  ) : undefined
+
+  if (isPending) return <LoadingState label="Đang tải dự án..." />
+  if (isError) return <ErrorState message="Không tải được dự án." onRetry={() => void refetch()} />
+  if (data.content.length === 0) {
+    return <EmptyState title="Khách chưa có dự án nào" action={create} />
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      {create && <div className="self-end">{create}</div>}
+      <ProjectTable projects={data.content} />
     </div>
   )
 }

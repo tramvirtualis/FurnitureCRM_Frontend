@@ -5,6 +5,8 @@ import type { DashboardSummary } from '@/features/dashboard'
 import type { InventoryItem, StockMovement, Warehouse } from '@/features/inventory'
 import type { Order, OrderSummary } from '@/features/orders'
 import type { OrderPayments, Payment } from '@/features/payments'
+import type { Project, ProjectSummary } from '@/features/projects'
+import type { ProjectBoard } from '@/features/projects/types'
 import {
   PRODUCT_CATEGORIES,
   type CategoryAttributes,
@@ -399,6 +401,79 @@ export function aDashboardSummary(overrides: Partial<DashboardSummary> = {}): Da
     },
     onboarding: { hasProducts: true, hasStock: true, hasOrders: true },
     ...overrides,
+  }
+}
+
+export function aProjectSummary(overrides: Partial<ProjectSummary> = {}): ProjectSummary {
+  return {
+    id: 1,
+    code: 'DA000001',
+    name: 'Căn hộ Vinhomes 3PN',
+    customerId: 5,
+    customerName: 'Nguyễn Thị Lan',
+    ownerId: 3,
+    ownerName: 'Sale A1',
+    designerId: 7,
+    designerName: 'Đỗ Ngọc Khánh',
+    stage: 'SURVEY',
+    stageEnteredAt: '2026-12-01T03:00:00Z',
+    budget: 450_000_000,
+    expectedHandoverDate: '2027-03-15',
+    updatedAt: '2026-12-01T03:00:00Z',
+    ...overrides,
+  }
+}
+
+export function aProject(overrides: Partial<Project> = {}): Project {
+  return {
+    ...aProjectSummary(),
+    address: 'Landmark 3, Vinhomes Central Park, Bình Thạnh',
+    description: 'Phong cách Japandi, 3 phòng ngủ',
+    cancelReason: null,
+    history: [
+      {
+        fromStage: null,
+        toStage: 'SURVEY',
+        note: null,
+        changedById: 3,
+        changedByName: 'Sale A1',
+        changedAt: '2026-12-01T03:00:00Z',
+      },
+    ],
+    createdById: 3,
+    createdByName: 'Sale A1',
+    createdAt: '2026-12-01T03:00:00Z',
+    ...overrides,
+  }
+}
+
+// Bảng: 2 dự án ở khảo sát, 1 ở thiết kế, 1 đã hủy
+export function aProjectBoard(): ProjectBoard {
+  return {
+    columns: (
+      [
+        'SURVEY',
+        'DESIGN',
+        'QUOTATION',
+        'CONTRACT',
+        'PRODUCTION',
+        'INSTALLATION',
+        'HANDOVER',
+      ] as const
+    ).map((stage) => ({
+      stage,
+      count: stage === 'SURVEY' ? 2 : stage === 'DESIGN' ? 1 : 0,
+      projects:
+        stage === 'SURVEY'
+          ? [
+              aProjectSummary(),
+              aProjectSummary({ id: 2, code: 'DA000002', name: 'Nhà phố Gò Vấp' }),
+            ]
+          : stage === 'DESIGN'
+            ? [aProjectSummary({ id: 3, code: 'DA000003', name: 'Biệt thự Thảo Điền', stage })]
+            : [],
+    })),
+    cancelledCount: 1,
   }
 }
 

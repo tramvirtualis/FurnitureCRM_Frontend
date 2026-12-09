@@ -49,6 +49,17 @@ export function useManagerOptions(enabled = true) {
   })
 }
 
+// Nhà thiết kế đang hoạt động, để giao cho dự án
+export function useDesignerOptions(enabled = true) {
+  const params: UserSearchParams = { ...ACTIVE_USERS, role: 'DESIGNER' }
+  return useQuery({
+    queryKey: userKeys.list(params),
+    queryFn: () => searchUsers(params),
+    select: (page) => page.content,
+    enabled,
+  })
+}
+
 // Sửa nhân viên làm đổi số thành viên / trưởng nhóm hiển thị ở danh sách nhóm,
 // và đổi tên, nhóm ở thanh trên nếu ADMIN sửa chính mình
 function useInvalidateUsersAndTeams() {

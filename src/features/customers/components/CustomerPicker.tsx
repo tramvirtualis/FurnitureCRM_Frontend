@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useCustomers } from '@/features/customers'
+import { useCustomers } from '../hooks'
 import { useSearchInput } from '@/hooks/useUrlFilters'
 
 type Props = {
