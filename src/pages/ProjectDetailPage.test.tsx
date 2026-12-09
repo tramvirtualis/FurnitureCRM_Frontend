@@ -1,11 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { cancelProject, changeProjectStage, getProject } from '@/features/projects/api'
-import { aProject, signInAs } from '@/test/fixtures'
+import { aProject, signInAs, aStore, pageOf } from '@/test/fixtures'
 import { problemError } from '@/test/problem'
 import { renderApp } from '@/test/renderApp'
+import { searchStores } from '@/features/stores/api'
 
 vi.mock('@/features/auth/api')
 vi.mock('@/features/projects/api')
+vi.mock('@/features/stores/api')
 
 const DESIGN_HISTORY = [
   ...aProject().history,
@@ -22,6 +24,9 @@ const DESIGN_HISTORY = [
 describe('ProjectDetailPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(searchStores).mockResolvedValue(
+      pageOf([aStore(), aStore({ id: 2, code: 'HN', name: 'Chi nhánh Hà Nội' })]),
+    )
     vi.mocked(getProject).mockResolvedValue(aProject({ stage: 'DESIGN', history: DESIGN_HISTORY }))
   })
 

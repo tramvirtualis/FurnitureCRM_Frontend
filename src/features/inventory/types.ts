@@ -6,6 +6,9 @@ export interface Warehouse {
   code: string
   name: string
   address: string | null
+  // null: kho tổng, không thuộc chi nhánh nào
+  storeId: number | null
+  storeName: string | null
   // false: đã ngừng dùng, không nhập xuất được nữa
   active: boolean
   createdAt: string
@@ -16,10 +19,12 @@ export interface WarehouseRequest {
   code: string
   name: string
   address: string | null
+  storeId: number | null
 }
 
 export interface WarehouseSearchParams {
   active?: boolean
+  storeId?: number
   page: number
   size: number
 }

@@ -86,6 +86,7 @@ export default function OrderFormPage() {
       <OrderForm
         key={order?.updatedAt ?? 'new'}
         defaultValues={order ? toOrderForm(order) : emptyOrderForm(presetCustomer)}
+        currentStore={order ? { id: order.storeId, name: order.storeName } : undefined}
         submitLabel={isEdit ? 'Lưu thay đổi' : 'Tạo đơn nháp'}
         pending={mutation.isPending}
         onCancel={() => navigate(backTo)}

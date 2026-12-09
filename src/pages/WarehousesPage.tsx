@@ -17,6 +17,7 @@ import {
   WarehouseTable,
   type Warehouse,
 } from '@/features/inventory'
+import { StoreFilter } from '@/features/stores'
 import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { getProblemDetail } from '@/lib/apiClient'
 
@@ -27,9 +28,11 @@ export default function WarehousesPage() {
   const { data: currentUser } = useCurrentUser()
   const canManage = canManageWarehouses(currentUser?.role)
   const filters = useUrlFilters()
+  const storeId = filters.get('storeId')
   const { data, isPending, isError, refetch } = useWarehouses({
     page: filters.page,
     size: PAGE_SIZE,
+    storeId: storeId ? Number(storeId) : undefined,
   })
 
   // undefined: đóng; null: thêm mới; có kho: sửa
@@ -78,13 +81,17 @@ export default function WarehousesPage() {
 
       <Card>
         <CardContent className="flex flex-col gap-4">
+          <StoreFilter
+            value={storeId}
+            onChange={(value) => filters.update({ storeId: value || undefined })}
+          />
           {isPending ? (
             <LoadingState label="Đang tải danh sách kho..." />
           ) : isError ? (
             <ErrorState message="Không tải được danh sách kho." onRetry={() => void refetch()} />
           ) : data.content.length === 0 ? (
             <EmptyState
-              title="Chưa có kho nào"
+              title={storeId ? 'Chi nhánh này chưa có kho' : 'Chưa có kho nào'}
               description={canManage ? 'Thêm kho trước khi nhập hàng.' : undefined}
             />
           ) : (

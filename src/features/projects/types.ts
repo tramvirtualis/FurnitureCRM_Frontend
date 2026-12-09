@@ -28,6 +28,9 @@ export interface ProjectSummary {
   customerName: string | null
   ownerId: number
   ownerName: string | null
+  // Chi nhánh nhận dự án
+  storeId: number
+  storeName: string | null
   designerId: number | null
   designerName: string | null
   stage: ProjectStage
@@ -76,6 +79,8 @@ export interface ProjectBoard {
 export interface ProjectRequest {
   name: string
   customerId: number
+  // null: lấy chi nhánh của nhóm sale phụ trách (sửa thì giữ nguyên)
+  storeId: number | null
   designerId: number | null
   address: string | null
   budget: number | null
@@ -87,6 +92,7 @@ export interface ProjectSearchParams {
   q?: string
   stage?: ProjectStage
   customerId?: number
+  storeId?: number
   page: number
   size: number
 }

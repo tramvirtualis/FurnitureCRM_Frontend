@@ -14,11 +14,14 @@ import {
   LowStockCard,
   OrderCycleCard,
   RevenueByMethodCard,
+  RevenueByStoreCard,
   RevenueCard,
   StatTile,
   useDashboardSummary,
 } from '@/features/dashboard'
 import { ORDER_ROLES } from '@/features/orders'
+import { StoreFilter } from '@/features/stores'
+import { useUrlFilters } from '@/hooks/useUrlFilters'
 import { formatCompactVND, formatVND } from '@/lib/format'
 
 const SCOPE: Record<Role, string> = {
@@ -32,11 +35,32 @@ export default function DashboardPage() {
   const { data: user } = useCurrentUser()
   const role = user?.role
   const canSell = !!role && (ORDER_ROLES as readonly Role[]).includes(role)
-  const { data, isPending, isError, refetch } = useDashboardSummary(canSell)
+  const filters = useUrlFilters()
+  const storeParam = filters.get('storeId')
+  const storeId = storeParam ? Number(storeParam) : undefined
+  const { data, isPending, isError, refetch } = useDashboardSummary({ storeId, enabled: canSell })
+  // Bấm số liệu thì sang danh sách đơn đã lọc cùng chi nhánh
+  const ordersLink = (query = '') => {
+    const params = new URLSearchParams(query)
+    if (storeParam) params.set('storeId', storeParam)
+    const search = params.toString()
+    return search ? `/orders?${search}` : '/orders'
+  }
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Tổng quan" description={role ? SCOPE[role] : undefined} />
+      <PageHeader
+        title="Tổng quan"
+        description={role ? SCOPE[role] : undefined}
+        actions={
+          canSell && (
+            <StoreFilter
+              value={storeParam}
+              onChange={(value) => filters.update({ storeId: value || undefined })}
+            />
+          )
+        }
+      />
 
       {role && !canSell ? (
         <EmptyState
@@ -66,14 +90,14 @@ export default function DashboardPage() {
               detail={`${data.receivables.orderCount} đơn chưa thu đủ`}
               icon={HandCoins}
               // Gồm cả đơn đã xác nhận lẫn đã giao; danh sách đơn chưa lọc được theo còn nợ
-              to="/orders"
+              to={ordersLink()}
             />
             <StatTile
               label="Đơn chờ giao"
               value={String(data.ordersAwaitingDelivery)}
               detail="Đã xác nhận, đang giữ hàng"
               icon={Truck}
-              to="/orders?status=CONFIRMED"
+              to={ordersLink('status=CONFIRMED')}
             />
             <StatTile
               label="Cần hoàn tiền"
@@ -85,7 +109,7 @@ export default function DashboardPage() {
               }
               icon={data.refundsDue.orderCount > 0 ? Undo2 : Clock}
               attention={data.refundsDue.orderCount > 0}
-              to="/orders?status=CANCELLED"
+              to={ordersLink('status=CANCELLED')}
             />
             <StatTile
               label="Khách mới tháng này"
@@ -113,6 +137,11 @@ export default function DashboardPage() {
             <RevenueByMethodCard items={data.revenueByMethod} />
             <CustomersBySourceCard items={data.customersBySource} />
           </div>
+
+          {/* Một chi nhánh thì không có gì để so */}
+          {data.revenueByStore.length > 1 && (
+            <RevenueByStoreCard items={data.revenueByStore} selectedStoreId={storeId} />
+          )}
         </>
       )}
     </div>

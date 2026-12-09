@@ -185,6 +185,7 @@ export default function OrderDetailPage() {
                 )}
               </InfoItem>
               <InfoItem label="Phụ trách">{order.ownerName}</InfoItem>
+              <InfoItem label="Chi nhánh">{order.storeName}</InfoItem>
               <InfoItem label="Ghi chú">{order.note}</InfoItem>
             </dl>
           </CardContent>

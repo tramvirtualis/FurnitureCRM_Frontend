@@ -26,6 +26,7 @@ import {
   type ProjectStage,
   type ProjectSummary,
 } from '@/features/projects'
+import { StoreFilter } from '@/features/stores'
 import { useSearchInput, useUrlFilters } from '@/hooks/useUrlFilters'
 import { getProblemDetail } from '@/lib/apiClient'
 
@@ -42,6 +43,8 @@ export default function ProjectsPage() {
   const canCreate = canManageProjects(currentUser?.role)
   const filters = useUrlFilters()
   const listView = filters.get('view') === 'list'
+  // Lọc chi nhánh dùng chung cho cả bảng và danh sách
+  const storeId = filters.get('storeId') ? Number(filters.get('storeId')) : undefined
   const [creating, setCreating] = useState(false)
 
   const setView = (view: 'list' | undefined) => filters.update({ view })
@@ -53,6 +56,10 @@ export default function ProjectsPage() {
         description="Nội thất trọn gói từ khảo sát tới bàn giao"
         actions={
           <>
+            <StoreFilter
+              value={filters.get('storeId')}
+              onChange={(value) => filters.update({ storeId: value || undefined })}
+            />
             <div className="flex rounded-md border p-0.5" role="group" aria-label="Kiểu hiển thị">
               <Button
                 variant={listView ? 'ghost' : 'secondary'}
@@ -85,7 +92,7 @@ export default function ProjectsPage() {
         }
       />
 
-      {listView ? <ProjectList /> : <BoardView />}
+      {listView ? <ProjectList storeId={storeId} /> : <BoardView storeId={storeId} />}
 
       <ProjectFormDialog
         open={creating}
@@ -97,8 +104,8 @@ export default function ProjectsPage() {
 }
 
 // Kéo thẻ sang cột liền sau là chuyển ngay; kéo lùi về cột trước thì hỏi lý do
-function BoardView() {
-  const { data, isPending, isError, refetch } = useProjectBoard()
+function BoardView({ storeId }: { storeId?: number }) {
+  const { data, isPending, isError, refetch } = useProjectBoard(storeId)
   const change = useChangeProjectStage()
   const [goingBack, setGoingBack] = useState<{
     project: ProjectSummary
@@ -119,7 +126,7 @@ function BoardView() {
       <Card>
         <CardContent>
           <EmptyState
-            title="Chưa có dự án nào"
+            title={storeId ? 'Chi nhánh này chưa có dự án nào' : 'Chưa có dự án nào'}
             description="Tạo dự án khi khách cần làm nội thất trọn gói."
           />
         </CardContent>
@@ -143,7 +150,10 @@ function BoardView() {
         {data.cancelledCount > 0 && (
           <>
             {' '}
-            <Link to="/projects?view=list&stage=CANCELLED" className="text-primary hover:underline">
+            <Link
+              to={`/projects?view=list&stage=CANCELLED${storeId ? `&storeId=${storeId}` : ''}`}
+              className="text-primary hover:underline"
+            >
               {data.cancelledCount} dự án đã hủy
             </Link>
           </>
@@ -184,13 +194,19 @@ function BoardView() {
   )
 }
 
-function ProjectList() {
+function ProjectList({ storeId }: { storeId?: number }) {
   const filters = useUrlFilters()
   const q = filters.get('q')
   const stage = PROJECT_STAGES.find((s) => s === filters.get('stage'))
   const search = useSearchInput(q, (value) => filters.update({ q: value || undefined }))
-  const query = useProjects({ q: q || undefined, stage, page: filters.page, size: PAGE_SIZE })
-  const hasFilters = !!(q || stage)
+  const query = useProjects({
+    q: q || undefined,
+    stage,
+    storeId,
+    page: filters.page,
+    size: PAGE_SIZE,
+  })
+  const hasFilters = !!(q || stage || storeId)
 
   return (
     <Card>
@@ -231,7 +247,7 @@ function ProjectList() {
                     size="sm"
                     onClick={() => {
                       search.reset()
-                      filters.update({ q: undefined, stage: undefined })
+                      filters.update({ q: undefined, stage: undefined, storeId: undefined })
                     }}
                   >
                     Xóa bộ lọc

@@ -5,9 +5,10 @@ import {
   searchCustomers,
   updateCustomer,
 } from '@/features/customers/api'
-import { aCustomer, pageOf, signInAs } from '@/test/fixtures'
+import { aCustomer, pageOf, signInAs, aStore } from '@/test/fixtures'
 import { problemError } from '@/test/problem'
 import { renderApp } from '@/test/renderApp'
+import { searchStores } from '@/features/stores/api'
 
 vi.mock('@/features/auth/api')
 vi.mock('@/features/customers/api')
@@ -15,10 +16,14 @@ vi.mock('@/features/customers/api')
 vi.mock('@/features/inventory/api')
 vi.mock('@/features/orders/api')
 vi.mock('@/features/products/api')
+vi.mock('@/features/stores/api')
 
 describe('CustomerDetailPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(searchStores).mockResolvedValue(
+      pageOf([aStore(), aStore({ id: 2, code: 'HN', name: 'Chi nhánh Hà Nội' })]),
+    )
     vi.mocked(getCustomer).mockResolvedValue(aCustomer())
     vi.mocked(searchCustomers).mockResolvedValue(pageOf([]))
   })

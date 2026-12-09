@@ -183,6 +183,7 @@ export default function ProjectDetailPage() {
                 )}
               </InfoItem>
               <InfoItem label="Sale phụ trách">{project.ownerName}</InfoItem>
+              <InfoItem label="Chi nhánh">{project.storeName}</InfoItem>
               <InfoItem label="Nhà thiết kế">
                 {project.designerName ?? (
                   <span className="text-warning text-sm">Chưa giao nhà thiết kế</span>

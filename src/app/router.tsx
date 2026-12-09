@@ -19,6 +19,7 @@ import ProductsPage from '@/pages/ProductsPage'
 import ProjectDetailPage from '@/pages/ProjectDetailPage'
 import ProjectsPage from '@/pages/ProjectsPage'
 import StockMovementsPage from '@/pages/StockMovementsPage'
+import StoresPage from '@/pages/StoresPage'
 import TeamsPage from '@/pages/TeamsPage'
 import UsersPage from '@/pages/UsersPage'
 import WarehousesPage from '@/pages/WarehousesPage'
@@ -73,6 +74,7 @@ export const routes: RouteObject[] = [
         ),
       },
       { path: 'warehouses', element: <WarehousesPage /> },
+      { path: 'stores', element: <StoresPage /> },
       {
         path: 'users',
         element: (

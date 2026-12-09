@@ -14,7 +14,8 @@ export const projectKeys = {
   all: ['projects'] as const,
   lists: () => [...projectKeys.all, 'list'] as const,
   list: (params: ProjectSearchParams) => [...projectKeys.lists(), params] as const,
-  board: () => [...projectKeys.all, 'board'] as const,
+  boards: () => [...projectKeys.all, 'board'] as const,
+  board: (storeId?: number) => [...projectKeys.boards(), storeId ?? 'all'] as const,
   detail: (id: number) => [...projectKeys.all, 'detail', id] as const,
 }
 
@@ -27,8 +28,12 @@ export function useProjects(params: ProjectSearchParams, enabled = true) {
   })
 }
 
-export function useProjectBoard() {
-  return useQuery({ queryKey: projectKeys.board(), queryFn: getProjectBoard })
+export function useProjectBoard(storeId?: number) {
+  return useQuery({
+    queryKey: projectKeys.board(storeId),
+    queryFn: () => getProjectBoard(storeId),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useProject(id: number, enabled = true) {
@@ -42,7 +47,7 @@ function useOnProjectSaved() {
     queryClient.setQueryData(projectKeys.detail(project.id), project)
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: projectKeys.lists() }),
-      queryClient.invalidateQueries({ queryKey: projectKeys.board() }),
+      queryClient.invalidateQueries({ queryKey: projectKeys.boards() }),
       queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
     ])
   }

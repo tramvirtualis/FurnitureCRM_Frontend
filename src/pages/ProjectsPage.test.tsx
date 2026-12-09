@@ -1,10 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { changeProjectStage, getProjectBoard, searchProjects } from '@/features/projects/api'
-import { aProject, aProjectBoard, aProjectSummary, pageOf, signInAs } from '@/test/fixtures'
+import { aProject, aProjectBoard, aProjectSummary, pageOf, signInAs, aStore } from '@/test/fixtures'
 import { renderApp } from '@/test/renderApp'
+import { searchStores } from '@/features/stores/api'
 
 vi.mock('@/features/auth/api')
 vi.mock('@/features/projects/api')
+vi.mock('@/features/stores/api')
 
 // jsdom không có DataTransfer; đủ để bảng gọi setData
 const dataTransfer = () => ({ setData: vi.fn(), effectAllowed: '' })
@@ -21,6 +23,9 @@ const cardOf = (code: string) => screen.getByRole('link', { name: code }).closes
 describe('ProjectsPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(searchStores).mockResolvedValue(
+      pageOf([aStore(), aStore({ id: 2, code: 'HN', name: 'Chi nhánh Hà Nội' })]),
+    )
     vi.mocked(getProjectBoard).mockResolvedValue(aProjectBoard())
     vi.mocked(changeProjectStage).mockResolvedValue(aProject({ stage: 'DESIGN' }))
   })
@@ -93,6 +98,17 @@ describe('ProjectsPage', () => {
     expect(screen.getByRole('button', { name: 'Danh sách' })).toHaveAttribute(
       'aria-pressed',
       'true',
+    )
+  })
+
+  it('lọc chi nhánh dùng chung cho bảng và danh sách', async () => {
+    signInAs('MANAGER', 2)
+    renderApp('/projects?storeId=2')
+
+    await waitFor(() => expect(getProjectBoard).toHaveBeenCalledWith(2))
+    fireEvent.click(await screen.findByRole('button', { name: 'Danh sách' }))
+    await waitFor(() =>
+      expect(vi.mocked(searchProjects).mock.lastCall?.[0]).toMatchObject({ storeId: 2 }),
     )
   })
 })

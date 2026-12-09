@@ -36,6 +36,8 @@ export interface DashboardSummary {
   }
   // Tiền thu ròng 6 tháng theo hình thức; đủ mọi hình thức, thứ tự cố định
   revenueByMethod: { method: PaymentMethod; amount: number }[]
+  // Tiền thu ròng 6 tháng theo chi nhánh, nhiều trước; không theo bộ lọc chi nhánh để luôn so sánh được
+  revenueByStore: { storeId: number; storeName: string; amount: number }[]
   receivables: MoneyCount
   ordersAwaitingDelivery: number
   refundsDue: MoneyCount

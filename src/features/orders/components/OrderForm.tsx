@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useWarehouseOptions, VariantPicker } from '@/features/inventory'
+import { STORE_ERRORS, useStoreOptions, withCurrentStore } from '@/features/stores'
 import { parsePrice } from '@/features/products/schemas'
 import { applyServerErrors } from '@/lib/formErrors'
 import { formatVND } from '@/lib/format'
@@ -16,6 +17,7 @@ import type { OrderRequest } from '../types'
 import { CustomerPicker } from '@/features/customers'
 
 const ERRORS = {
+  ...STORE_ERRORS,
   INVALID_CUSTOMER: {
     field: 'customerId',
     message: 'Khách hàng không tồn tại hoặc không thuộc phạm vi của bạn.',
@@ -25,6 +27,7 @@ const ERRORS = {
 // Tên trường để gắn lỗi theo từng ô, kể cả từng dòng hàng
 const fieldsFor = (lineCount: number): Path<OrderFormValues>[] => [
   'customerId',
+  'storeId',
   'discount',
   'note',
   'lines',
@@ -43,6 +46,8 @@ type Props = {
   // Gọi API; lỗi trả về (reject) được gắn vào form. Không gửi giá, tiền do backend tính
   onSubmit: (body: OrderRequest, onError: (error: unknown) => void) => void
   onCancel: () => void
+  // Sửa đơn: chi nhánh đang gắn, có thể đã ngừng hoạt động
+  currentStore?: { id: number; name: string | null }
 }
 
 // Form tạo và sửa đơn nháp
@@ -52,6 +57,7 @@ export default function OrderForm({
   pending,
   onSubmit,
   onCancel,
+  currentStore,
 }: Props) {
   const {
     register,
@@ -70,6 +76,8 @@ export default function OrderForm({
   const customerLabel = useWatch({ control, name: 'customerLabel' })
   const discount = parsePrice(useWatch({ control, name: 'discount' }))
   const { data: warehouseOptions = [] } = useWarehouseOptions()
+  const { data: stores = [] } = useStoreOptions()
+  const storeOptions = withCurrentStore(stores, currentStore?.id, currentStore?.name)
 
   const submit = (values: OrderFormValues) =>
     onSubmit(toOrderRequest(values), (error) =>
@@ -84,29 +92,46 @@ export default function OrderForm({
           <CardTitle>Khách hàng</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <FormField
-            id="order-customer"
-            label="Khách hàng"
-            required
-            error={errors.customerId?.message}
-          >
-            <Controller
-              control={control}
-              name="customerId"
-              render={({ field }) => (
-                <CustomerPicker
-                  id="order-customer"
-                  value={field.value}
-                  label={customerLabel}
-                  invalid={!!errors.customerId}
-                  onChange={(customer) => {
-                    field.onChange(customer.id)
-                    setValue('customerLabel', customer.label)
-                  }}
-                />
-              )}
-            />
-          </FormField>
+          <div className="grid gap-4 sm:grid-cols-[1fr_16rem]">
+            <FormField
+              id="order-customer"
+              label="Khách hàng"
+              required
+              error={errors.customerId?.message}
+            >
+              <Controller
+                control={control}
+                name="customerId"
+                render={({ field }) => (
+                  <CustomerPicker
+                    id="order-customer"
+                    value={field.value}
+                    label={customerLabel}
+                    invalid={!!errors.customerId}
+                    onChange={(customer) => {
+                      field.onChange(customer.id)
+                      setValue('customerLabel', customer.label)
+                    }}
+                  />
+                )}
+              />
+            </FormField>
+            <FormField id="order-store" label="Chi nhánh bán" error={errors.storeId?.message}>
+              <Controller
+                control={control}
+                name="storeId"
+                render={({ field }) => (
+                  <OptionSelect
+                    id="order-store"
+                    value={field.value}
+                    onChange={field.onChange}
+                    options={storeOptions}
+                    emptyLabel={currentStore ? undefined : 'Theo nhóm của sale phụ trách'}
+                  />
+                )}
+              />
+            </FormField>
+          </div>
           <FormField id="order-note" label="Ghi chú" error={errors.note?.message}>
             <Textarea
               id="order-note"

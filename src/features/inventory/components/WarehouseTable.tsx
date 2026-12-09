@@ -29,6 +29,7 @@ export default function WarehouseTable({ warehouses, canManage, onEdit, onToggle
         <TableRow>
           <TableHead>Mã</TableHead>
           <TableHead>Tên kho</TableHead>
+          <TableHead>Chi nhánh</TableHead>
           <TableHead>Địa chỉ</TableHead>
           <TableHead>Trạng thái</TableHead>
           {canManage && <TableHead className="w-24" />}
@@ -42,6 +43,9 @@ export default function WarehouseTable({ warehouses, canManage, onEdit, onToggle
           >
             <TableCell className="font-mono text-xs">{warehouse.code}</TableCell>
             <TableCell className="font-medium">{warehouse.name}</TableCell>
+            <TableCell>
+              {warehouse.storeName ?? <span className="text-muted-foreground">Kho tổng</span>}
+            </TableCell>
             <TableCell>
               {warehouse.address ?? <span className="text-muted-foreground">Chưa có</span>}
             </TableCell>

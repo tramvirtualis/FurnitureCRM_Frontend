@@ -13,14 +13,16 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { STORE_ERRORS, useStoreOptions, withCurrentStore } from '@/features/stores'
 import { useManagerOptions } from '@/features/users/hooks'
 import { applyServerErrors } from '@/lib/formErrors'
 import { useCreateTeam, useUpdateTeam } from '../hooks'
 import { teamFormSchema, toTeamForm, toTeamRequest, type TeamFormValues } from '../schemas'
 import type { Team } from '../types'
 
-const FIELDS = ['name', 'managerId'] as const
+const FIELDS = ['name', 'managerId', 'storeId'] as const
 const ERRORS = {
+  ...STORE_ERRORS,
   TEAM_NAME_EXISTS: { field: 'name', message: 'Đã có nhóm trùng tên.' },
   INVALID_MANAGER: {
     field: 'managerId',
@@ -40,12 +42,16 @@ export default function TeamFormDialog({ open, onOpenChange, team }: Props) {
   const updateMutation = useUpdateTeam(team?.id ?? 0)
   const mutation = team ? updateMutation : createMutation
   const { data: managers = [] } = useManagerOptions(open)
+  const { data: stores = [] } = useStoreOptions({ enabled: open })
+  const storeOptions = withCurrentStore(stores, team?.storeId, team?.storeName)
 
   const {
     register,
     control,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
     setError,
     formState: { errors },
   } = useForm<TeamFormValues>({
@@ -57,6 +63,12 @@ export default function TeamFormDialog({ open, onOpenChange, team }: Props) {
   useEffect(() => {
     if (open) reset(toTeamForm(team))
   }, [open, team, reset])
+
+  // Công ty chỉ có một chi nhánh thì chọn sẵn, khỏi bắt chọn
+  const onlyStore = stores.length === 1 ? (stores[0]?.value ?? '') : ''
+  useEffect(() => {
+    if (open && !team && onlyStore && !getValues('storeId')) setValue('storeId', onlyStore)
+  }, [open, team, onlyStore, getValues, setValue])
 
   // Trưởng nhóm hiện tại có thể không còn trong danh sách (đã khóa, đổi vai trò) nhưng vẫn cần hiện tên
   const managerOptions = managers.map((m) => ({ value: String(m.id), label: m.fullName }))
@@ -91,6 +103,27 @@ export default function TeamFormDialog({ open, onOpenChange, team }: Props) {
         >
           <FormField id="team-name" label="Tên nhóm" required error={errors.name?.message}>
             <Input id="team-name" aria-invalid={!!errors.name} {...register('name')} />
+          </FormField>
+          <FormField
+            id="team-store"
+            label="Chi nhánh"
+            required
+            error={errors.storeId?.message}
+            hint="Đơn hàng và dự án của thành viên mặc định thuộc chi nhánh này"
+          >
+            <Controller
+              control={control}
+              name="storeId"
+              render={({ field }) => (
+                <OptionSelect
+                  id="team-store"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={storeOptions}
+                  emptyLabel={field.value ? undefined : 'Chọn chi nhánh'}
+                />
+              )}
+            />
           </FormField>
           <FormField id="team-manager" label="Trưởng nhóm" error={errors.managerId?.message}>
             <Controller

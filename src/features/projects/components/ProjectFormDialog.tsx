@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useCurrentUser } from '@/features/auth'
 import { CustomerPicker } from '@/features/customers'
 import { parsePrice } from '@/features/products/schemas'
+import { STORE_ERRORS, useStoreOptions, withCurrentStore } from '@/features/stores'
 import { useDesignerOptions } from '@/features/users'
 import { applyServerErrors } from '@/lib/formErrors'
 import { formatVND } from '@/lib/format'
@@ -33,6 +34,7 @@ import type { Project } from '../types'
 const FIELDS = [
   'name',
   'customerId',
+  'storeId',
   'designerId',
   'address',
   'budget',
@@ -40,6 +42,7 @@ const FIELDS = [
   'description',
 ] as const
 const ERRORS = {
+  ...STORE_ERRORS,
   INVALID_CUSTOMER: {
     field: 'customerId',
     message: 'Khách hàng không tồn tại hoặc không thuộc phạm vi của bạn.',
@@ -84,6 +87,9 @@ export default function ProjectFormDialog({
       label: project.designerName ?? `#${project.designerId}`,
     })
   }
+
+  const { data: stores = [] } = useStoreOptions({ enabled: open })
+  const storeOptions = withCurrentStore(stores, project?.storeId, project?.storeName)
 
   // So theo giá trị: trang cha có thể tạo object khách mới mỗi lần render, không được làm form reset
   const presetId = customer?.id
@@ -175,32 +181,45 @@ export default function ProjectFormDialog({
               />
             )}
           </FormField>
-          {canAssignDesigner && (
-            <FormField
-              id="project-designer"
-              label="Nhà thiết kế"
-              error={errors.designerId?.message}
-            >
+          <div className={canAssignDesigner ? 'grid gap-4 sm:grid-cols-2' : 'grid gap-4'}>
+            <FormField id="project-store" label="Chi nhánh" error={errors.storeId?.message}>
               <Controller
                 control={control}
-                name="designerId"
+                name="storeId"
                 render={({ field }) => (
                   <OptionSelect
-                    id="project-designer"
+                    id="project-store"
                     value={field.value}
                     onChange={field.onChange}
-                    options={designerOptions}
-                    emptyLabel="Chưa giao"
+                    options={storeOptions}
+                    emptyLabel={isEdit ? undefined : 'Theo nhóm của sale phụ trách'}
                   />
                 )}
               />
             </FormField>
-          )}
-          <FormField
-            id="project-address"
-            label="Địa chỉ dự án"
-            error={errors.address?.message}
-          >
+            {canAssignDesigner && (
+              <FormField
+                id="project-designer"
+                label="Nhà thiết kế"
+                error={errors.designerId?.message}
+              >
+                <Controller
+                  control={control}
+                  name="designerId"
+                  render={({ field }) => (
+                    <OptionSelect
+                      id="project-designer"
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={designerOptions}
+                      emptyLabel="Chưa giao"
+                    />
+                  )}
+                />
+              </FormField>
+            )}
+          </div>
+          <FormField id="project-address" label="Địa chỉ dự án" error={errors.address?.message}>
             <Input id="project-address" aria-invalid={!!errors.address} {...register('address')} />
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">

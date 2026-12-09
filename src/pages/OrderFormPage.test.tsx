@@ -3,7 +3,8 @@ import { searchCustomers } from '@/features/customers/api'
 import { searchWarehouses } from '@/features/inventory/api'
 import { createOrder, getOrder, updateOrder } from '@/features/orders/api'
 import { searchProducts } from '@/features/products/api'
-import { aCustomer, anOrder, aWarehouse, pageOf, signInAs } from '@/test/fixtures'
+import { searchStores } from '@/features/stores/api'
+import { aCustomer, anOrder, aStore, aWarehouse, pageOf, signInAs } from '@/test/fixtures'
 import { problemError } from '@/test/problem'
 import { renderApp } from '@/test/renderApp'
 
@@ -12,6 +13,7 @@ vi.mock('@/features/customers/api')
 vi.mock('@/features/inventory/api')
 vi.mock('@/features/orders/api')
 vi.mock('@/features/products/api')
+vi.mock('@/features/stores/api')
 
 describe('OrderFormPage', () => {
   beforeEach(() => {
@@ -21,6 +23,7 @@ describe('OrderFormPage', () => {
       pageOf([aWarehouse(), aWarehouse({ id: 2, code: 'KHO', name: 'Kho tổng' })]),
     )
     vi.mocked(searchProducts).mockResolvedValue(pageOf([]))
+    vi.mocked(searchStores).mockResolvedValue(pageOf([aStore()]))
     vi.mocked(getOrder).mockResolvedValue(anOrder())
   })
 
@@ -61,6 +64,8 @@ describe('OrderFormPage', () => {
       1,
       {
         customerId: 5,
+        // Sửa đơn giữ nguyên chi nhánh đang gắn
+        storeId: 1,
         discount: 300000,
         note: 'Giao giờ hành chính',
         lines: [
@@ -84,6 +89,18 @@ describe('OrderFormPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Giảm giá của dòng BT-AKI lớn hơn thành tiền của dòng.',
     )
+  })
+
+  it('chi nhánh đã ngừng hoạt động: hiện lỗi ở ô chi nhánh', async () => {
+    signInAs('SALE', 3)
+    vi.mocked(updateOrder).mockRejectedValue(problemError(422, 'INVALID_STORE'))
+    renderApp('/orders/1/edit')
+
+    expect(await screen.findByLabelText('Chi nhánh bán')).toHaveTextContent('Chi nhánh Hồ Chí Minh')
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(
+      await screen.findByText('Chi nhánh không tồn tại hoặc đã ngừng hoạt động.'),
+    ).toBeInTheDocument()
   })
 
   it('không cho sửa đơn đã xác nhận', async () => {

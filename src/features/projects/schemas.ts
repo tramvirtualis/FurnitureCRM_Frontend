@@ -8,6 +8,8 @@ export const projectFormSchema = z.object({
   customerId: z.string().min(1, 'Vui lòng chọn khách hàng'),
   // Hiện lại tên khách đã chọn; không gửi lên backend
   customerLabel: z.string(),
+  // '' là theo chi nhánh của nhóm sale phụ trách
+  storeId: z.string(),
   designerId: z.string(),
   address: z.string().trim().max(500, 'Tối đa 500 ký tự'),
   // Cho gõ "450.000.000"; để trống là chưa có
@@ -27,6 +29,7 @@ export const emptyProjectForm = (customer?: { id: number; label: string }): Proj
   name: '',
   customerId: customer ? String(customer.id) : '',
   customerLabel: customer?.label ?? '',
+  storeId: '',
   designerId: '',
   address: '',
   budget: '',
@@ -38,6 +41,7 @@ export const toProjectForm = (project: Project): ProjectFormValues => ({
   name: project.name,
   customerId: String(project.customerId),
   customerLabel: project.customerName ?? `Khách #${project.customerId}`,
+  storeId: String(project.storeId),
   designerId: project.designerId ? String(project.designerId) : '',
   address: project.address ?? '',
   budget: project.budget === null ? '' : String(project.budget),
@@ -48,6 +52,7 @@ export const toProjectForm = (project: Project): ProjectFormValues => ({
 export const toProjectRequest = (values: ProjectFormValues): ProjectRequest => ({
   name: values.name,
   customerId: Number(values.customerId),
+  storeId: values.storeId ? Number(values.storeId) : null,
   designerId: values.designerId ? Number(values.designerId) : null,
   address: values.address || null,
   budget: parsePrice(values.budget),

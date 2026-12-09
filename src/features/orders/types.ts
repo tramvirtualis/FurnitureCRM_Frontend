@@ -29,6 +29,9 @@ export interface Order {
   customerName: string | null
   ownerId: number
   ownerName: string | null
+  // Chi nhánh bán đơn
+  storeId: number
+  storeName: string | null
   status: OrderStatus
   subtotal: number
   discount: number
@@ -54,6 +57,9 @@ export interface OrderSummary {
   customerName: string | null
   ownerId: number
   ownerName: string | null
+  // Chi nhánh bán đơn
+  storeId: number
+  storeName: string | null
   status: OrderStatus
   total: number
   createdAt: string
@@ -70,6 +76,8 @@ export interface OrderLineRequest {
 
 export interface OrderRequest {
   customerId: number
+  // null: lấy chi nhánh của nhóm sale phụ trách (sửa đơn thì giữ nguyên)
+  storeId: number | null
   discount: number
   note: string | null
   lines: OrderLineRequest[]
@@ -79,6 +87,7 @@ export interface OrderRequest {
 export interface OrderSearchParams {
   status?: OrderStatus
   customerId?: number
+  storeId?: number
   page: number
   size: number
 }
