@@ -59,6 +59,11 @@
   --color-chart-stage-2: var(--chart-stage-2);
   --color-chart-stage-3: var(--chart-stage-3);
   --color-chart-neutral: var(--chart-neutral);
+  --color-chart-cat-1: var(--chart-cat-1);
+  --color-chart-cat-2: var(--chart-cat-2);
+  --color-chart-cat-3: var(--chart-cat-3);
+  --color-chart-cat-4: var(--chart-cat-4);
+  --color-chart-cat-5: var(--chart-cat-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

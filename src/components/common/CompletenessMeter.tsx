@@ -1,4 +1,5 @@
-import { Check, CircleCheck, Plus } from 'lucide-react'
+import { ArrowRight, Check, CircleCheck, Plus } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 export type CompletenessItem = {
@@ -6,11 +7,22 @@ export type CompletenessItem = {
   done: boolean
   // Có thì mục còn thiếu hiện nút để điền ngay; không có (không đủ quyền) thì chỉ liệt kê
   onAdd?: () => void
+  // Chữ trên nút; mặc định "Thêm" (điền mục còn thiếu của hồ sơ)
+  actionLabel?: string
 }
+
+const defaultRemainingText = (remaining: number) => (
+  <>
+    Còn <span className="font-semibold">{remaining} mục</span> nữa là đầy đủ.
+  </>
+)
 
 type Props = {
   title: string
   items: CompletenessItem[]
+  // Câu dưới thước; mặc định nói về hồ sơ ("Còn 2 mục nữa là đầy đủ.")
+  remainingText?: (remaining: number) => ReactNode
+  doneText?: string
   className?: string
 }
 
@@ -20,7 +32,13 @@ type Props = {
  * Mục bắt buộc (đã có sẵn) được tính là xong nên thước không bắt đầu từ 0, nhưng chỉ đếm dữ liệu thật,
  * không cộng tiến độ giả.
  */
-export default function CompletenessMeter({ title, items, className }: Props) {
+export default function CompletenessMeter({
+  title,
+  items,
+  remainingText = defaultRemainingText,
+  doneText = 'Hồ sơ đã đầy đủ',
+  className,
+}: Props) {
   const done = items.filter((item) => item.done).length
   const percent = Math.round((done / items.length) * 100)
   const complete = done === items.length
@@ -60,12 +78,10 @@ export default function CompletenessMeter({ title, items, className }: Props) {
       {complete ? (
         <p className="text-success flex items-center gap-1.5 text-sm font-medium">
           <CircleCheck className="size-4" aria-hidden />
-          Hồ sơ đã đầy đủ
+          {doneText}
         </p>
       ) : (
-        <p className="text-sm">
-          Còn <span className="font-semibold">{items.length - done} mục</span> nữa là đầy đủ.
-        </p>
+        <p className="text-sm">{remainingText(items.length - done)}</p>
       )}
 
       <ul className="flex flex-col gap-1">
@@ -92,11 +108,19 @@ export default function CompletenessMeter({ title, items, className }: Props) {
               <button
                 type="button"
                 onClick={item.onAdd}
-                aria-label={`Thêm ${item.label.toLowerCase()}`}
+                aria-label={
+                  item.actionLabel
+                    ? `${item.actionLabel}: ${item.label.toLowerCase()}`
+                    : `Thêm ${item.label.toLowerCase()}`
+                }
                 className="text-primary hover:bg-accent focus-visible:ring-ring inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium outline-none focus-visible:ring-2"
               >
-                <Plus className="size-3.5" aria-hidden />
-                Thêm
+                {item.actionLabel ? (
+                  <ArrowRight className="size-3.5" aria-hidden />
+                ) : (
+                  <Plus className="size-3.5" aria-hidden />
+                )}
+                {item.actionLabel ?? 'Thêm'}
               </button>
             )}
           </li>
