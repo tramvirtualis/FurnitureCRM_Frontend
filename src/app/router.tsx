@@ -16,6 +16,8 @@ import OrdersPage from '@/pages/OrdersPage'
 import ProductAttributesPage from '@/pages/ProductAttributesPage'
 import ProductDetailPage from '@/pages/ProductDetailPage'
 import ProductsPage from '@/pages/ProductsPage'
+import ProjectDetailPage from '@/pages/ProjectDetailPage'
+import ProjectsPage from '@/pages/ProjectsPage'
 import StockMovementsPage from '@/pages/StockMovementsPage'
 import TeamsPage from '@/pages/TeamsPage'
 import UsersPage from '@/pages/UsersPage'
@@ -45,6 +47,9 @@ export const routes: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       { path: 'customers', element: <CustomersPage /> },
       { path: 'customers/:id', element: <CustomerDetailPage /> },
+      // Mọi vai trò; backend chỉ trả dự án trong phạm vi (DESIGNER: dự án được giao)
+      { path: 'projects', element: <ProjectsPage /> },
+      { path: 'projects/:id', element: <ProjectDetailPage /> },
       ...[
         { path: 'orders', element: <OrdersPage /> },
         { path: 'orders/new', element: <OrderFormPage /> },

@@ -13,7 +13,7 @@ import { applyServerErrors } from '@/lib/formErrors'
 import { formatVND } from '@/lib/format'
 import { emptyLine, orderFormSchema, toOrderRequest, type OrderFormValues } from '../schemas'
 import type { OrderRequest } from '../types'
-import CustomerPicker from './CustomerPicker'
+import { CustomerPicker } from '@/features/customers'
 
 const ERRORS = {
   INVALID_CUSTOMER: {

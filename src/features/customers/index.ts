@@ -1,6 +1,7 @@
 export { customerProfileItems } from './completeness'
 export { default as CustomerFilters } from './components/CustomerFilters'
 export { default as CustomerFormDialog } from './components/CustomerFormDialog'
+export { default as CustomerPicker } from './components/CustomerPicker'
 export { default as CustomerStatusBadge } from './components/CustomerStatusBadge'
 export { default as CustomerStatusOverview } from './components/CustomerStatusOverview'
 export { default as CustomerTable } from './components/CustomerTable'

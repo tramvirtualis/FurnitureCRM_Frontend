@@ -2,5 +2,5 @@ export { default as ResetPasswordDialog } from './components/ResetPasswordDialog
 export { default as UserFilters } from './components/UserFilters'
 export { default as UserFormDialog } from './components/UserFormDialog'
 export { default as UserTable } from './components/UserTable'
-export { useAssignableOwners, useSetUserActive, useUsers } from './hooks'
+export { useAssignableOwners, useDesignerOptions, useSetUserActive, useUsers } from './hooks'
 export type { User } from './types'
