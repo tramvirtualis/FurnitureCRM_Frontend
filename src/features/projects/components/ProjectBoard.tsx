@@ -18,7 +18,9 @@ type Props = {
 export default function ProjectBoard({ board, onMove }: Props) {
   const [dragged, setDragged] = useState<ProjectSummary | null>(null)
   const [over, setOver] = useState<ProjectStage | null>(null)
-  const allowed = dragged ? [nextStage(dragged.stage), previousStage(dragged.stage)] : []
+  const allowed = dragged
+    ? [nextStage(dragged.stage, board.type), previousStage(dragged.stage, board.type)]
+    : []
 
   const startDrag = (project: ProjectSummary, event: DragEvent) => {
     event.dataTransfer.effectAllowed = 'move'

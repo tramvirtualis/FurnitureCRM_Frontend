@@ -37,6 +37,9 @@ export default function ProjectTable({ projects }: { projects: ProjectSummary[] 
                 {project.code}
               </Link>
               <div className="font-medium">{project.name}</div>
+              {project.type === 'DESIGN_ONLY' && (
+                <div className="text-muted-foreground text-xs">Chỉ thiết kế</div>
+              )}
             </TableCell>
             <TableCell>
               {project.customerName ?? <span className="text-muted-foreground">Khách đã xóa</span>}

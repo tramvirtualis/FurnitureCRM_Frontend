@@ -12,10 +12,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useCurrentUser } from '@/features/auth'
 import {
   canManageProjects,
+  DesignMilestones,
+  HandoverDialog,
   isClosed,
   nextStage,
   previousStage,
   PROJECT_STAGE_LABELS,
+  PROJECT_TYPE_LABELS,
   ProjectFormDialog,
   ProjectHistory,
   ProjectStageBadge,
@@ -24,6 +27,7 @@ import {
   useCancelProject,
   useChangeProjectStage,
   useProject,
+  warrantyDaysLeft,
 } from '@/features/projects'
 import { getProblemDetail } from '@/lib/apiClient'
 import { formatDateTime, formatVND } from '@/lib/format'
@@ -46,7 +50,7 @@ export default function ProjectDetailPage() {
   const change = useChangeProjectStage()
   const cancel = useCancelProject()
   const [editing, setEditing] = useState(false)
-  const [dialog, setDialog] = useState<'back' | 'cancel' | null>(null)
+  const [dialog, setDialog] = useState<'back' | 'cancel' | 'handover' | null>(null)
 
   if (!validId || getProblemDetail(error)?.status === 404) {
     return (
@@ -69,8 +73,15 @@ export default function ProjectDetailPage() {
   }
 
   const closed = isClosed(project.stage)
-  const next = nextStage(project.stage)
-  const previous = previousStage(project.stage)
+  const next = nextStage(project.stage, project.type)
+  const previous = previousStage(project.stage, project.type)
+  // Rời thiết kế phải được khách duyệt đủ các mốc (backend cũng chặn)
+  const pendingMilestones =
+    project.stage === 'DESIGN' ? project.milestones.filter((state) => !state.approved).length : 0
+  // Nghiệm thu chưa đạt thì về lắp đặt sửa các hạng mục khách chỉ ra
+  const fixing = project.stage === 'ACCEPTANCE'
+  const showMilestones = project.stage === 'DESIGN' || project.milestoneHistory.length > 0
+  const warrantyLeft = warrantyDaysLeft(project)
   const failed = [change, cancel].find((m) => m.isError)
   const errorText = failed
     ? (getProblemDetail(failed.error)?.detail ?? 'Thao tác không thành công.')
@@ -127,15 +138,16 @@ export default function ProjectDetailPage() {
                   }}
                 >
                   <Undo2 />
-                  Lùi về {PROJECT_STAGE_LABELS[previous]}
+                  {fixing ? 'Cần sửa, về lắp đặt' : `Lùi về ${PROJECT_STAGE_LABELS[previous]}`}
                 </Button>
               )}
               {next && (
                 <Button
-                  disabled={change.isPending}
+                  disabled={change.isPending || pendingMilestones > 0}
                   onClick={() => {
                     resetErrors()
-                    change.mutate({ id: project.id, stage: next })
+                    if (next === 'HANDOVER') setDialog('handover')
+                    else change.mutate({ id: project.id, stage: next })
                   }}
                 >
                   Chuyển sang {PROJECT_STAGE_LABELS[next]}
@@ -147,6 +159,12 @@ export default function ProjectDetailPage() {
         }
       />
 
+      {pendingMilestones > 0 && next && (
+        <p className="bg-warning-soft text-warning rounded-md px-4 py-3 text-sm">
+          Còn {pendingMilestones} mốc thiết kế chờ khách duyệt. Duyệt đủ mới chuyển sang{' '}
+          {PROJECT_STAGE_LABELS[next]} được.
+        </p>
+      )}
       {errorText && !dialog && (
         <p role="alert" className="text-destructive text-sm">
           {errorText}
@@ -163,6 +181,17 @@ export default function ProjectDetailPage() {
           <ProjectStageStepper project={project} />
         </CardContent>
       </Card>
+
+      {showMilestones && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Duyệt thiết kế</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <DesignMilestones project={project} editable={project.stage === 'DESIGN'} />
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -182,6 +211,7 @@ export default function ProjectDetailPage() {
                   </Link>
                 )}
               </InfoItem>
+              <InfoItem label="Loại dự án">{PROJECT_TYPE_LABELS[project.type]}</InfoItem>
               <InfoItem label="Sale phụ trách">{project.ownerName}</InfoItem>
               <InfoItem label="Chi nhánh">{project.storeName}</InfoItem>
               <InfoItem label="Nhà thiết kế">
@@ -201,6 +231,14 @@ export default function ProjectDetailPage() {
                 )}
               </InfoItem>
               <InfoItem label="Địa chỉ dự án">{project.address}</InfoItem>
+              {project.warrantyUntil && warrantyLeft !== null && (
+                <InfoItem label="Bảo hành">
+                  <span className={cn(warrantyLeft < 0 && 'text-muted-foreground')}>
+                    Đến {formatDateTime(project.warrantyUntil, 'DD/MM/YYYY')} ·{' '}
+                    {warrantyLeft < 0 ? 'đã hết hạn' : `còn ${warrantyLeft} ngày`}
+                  </span>
+                </InfoItem>
+              )}
               <div className="sm:col-span-2">
                 <InfoItem label="Mô tả">
                   {project.description && (
@@ -220,7 +258,7 @@ export default function ProjectDetailPage() {
             <CardTitle>Lịch sử giai đoạn</CardTitle>
           </CardHeader>
           <CardContent>
-            <ProjectHistory history={project.history} />
+            <ProjectHistory history={project.history} type={project.type} />
           </CardContent>
         </Card>
       </div>
@@ -229,16 +267,38 @@ export default function ProjectDetailPage() {
       <ReasonDialog
         open={dialog === 'back'}
         onClose={() => setDialog(null)}
-        title={previous ? `Lùi về ${PROJECT_STAGE_LABELS[previous]}?` : ''}
-        description="Ghi lý do để cả nhóm biết vì sao dự án quay lại giai đoạn trước."
-        label="Lý do lùi giai đoạn"
-        confirmLabel="Lùi giai đoạn"
+        title={
+          fixing
+            ? 'Nghiệm thu chưa đạt, về lắp đặt?'
+            : previous
+              ? `Lùi về ${PROJECT_STAGE_LABELS[previous]}?`
+              : ''
+        }
+        description={
+          fixing
+            ? 'Ghi các hạng mục khách yêu cầu sửa để đội lắp đặt xử lý, sửa xong thì nghiệm thu lại.'
+            : 'Ghi lý do để cả nhóm biết vì sao dự án quay lại giai đoạn trước.'
+        }
+        label={fixing ? 'Hạng mục cần sửa' : 'Lý do lùi giai đoạn'}
+        confirmLabel={fixing ? 'Về lắp đặt' : 'Lùi giai đoạn'}
         error={dialog === 'back' ? errorText : null}
         pending={change.isPending}
         onConfirm={(note) =>
           previous &&
           change.mutate(
             { id: project.id, stage: previous, note },
+            { onSuccess: () => setDialog(null) },
+          )
+        }
+      />
+      <HandoverDialog
+        open={dialog === 'handover'}
+        onClose={() => setDialog(null)}
+        error={dialog === 'handover' ? errorText : null}
+        pending={change.isPending}
+        onConfirm={(warrantyUntil) =>
+          change.mutate(
+            { id: project.id, stage: 'HANDOVER', warrantyUntil },
             { onSuccess: () => setDialog(null) },
           )
         }

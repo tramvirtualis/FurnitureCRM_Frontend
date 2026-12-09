@@ -2,29 +2,36 @@ import { ArrowLeft, ArrowRight, Ban, Plus } from 'lucide-react'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { PROJECT_STAGE_LABELS } from '../labels'
-import { PROJECT_STAGES, type StageChange } from '../types'
+import { PIPELINES, type ProjectStage, type ProjectType, type StageChange } from '../types'
 
 // Mô tả một lần chuyển: tạo, tiến, lùi (kèm lý do) hay hủy
-function describe(change: StageChange) {
+function describe(change: StageChange, type: ProjectType) {
   const to = PROJECT_STAGE_LABELS[change.toStage]
   if (change.fromStage === null)
     return { icon: Plus, text: `Tạo dự án ở giai đoạn ${to}`, tone: '' }
   if (change.toStage === 'CANCELLED')
     return { icon: Ban, text: 'Hủy dự án', tone: 'text-destructive' }
-  const back = PROJECT_STAGES.indexOf(change.toStage) < PROJECT_STAGES.indexOf(change.fromStage)
+  const pipeline: readonly ProjectStage[] = PIPELINES[type]
+  const back = pipeline.indexOf(change.toStage) < pipeline.indexOf(change.fromStage)
   return back
     ? { icon: ArrowLeft, text: `Lùi về ${to}`, tone: 'text-warning' }
     : { icon: ArrowRight, text: `Chuyển sang ${to}`, tone: '' }
 }
 
 // Dòng thời gian chuyển giai đoạn, mới nhất lên đầu
-export default function ProjectHistory({ history }: { history: StageChange[] }) {
+export default function ProjectHistory({
+  history,
+  type,
+}: {
+  history: StageChange[]
+  type: ProjectType
+}) {
   const newestFirst = [...history].reverse()
 
   return (
     <ol aria-label="Lịch sử giai đoạn" className="flex flex-col">
       {newestFirst.map((change, index) => {
-        const { icon: Icon, text, tone } = describe(change)
+        const { icon: Icon, text, tone } = describe(change, type)
         return (
           <li key={`${change.changedAt}-${index}`} className="relative flex gap-3 pb-5 last:pb-0">
             {index < newestFirst.length - 1 && (

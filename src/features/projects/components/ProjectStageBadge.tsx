@@ -1,7 +1,9 @@
 import {
   Ban,
+  ClipboardCheck,
   Factory,
   FileText,
+  FolderCheck,
   Handshake,
   KeyRound,
   PencilRuler,
@@ -17,18 +19,25 @@ import type { ProjectStage } from '../types'
 export const PROJECT_STAGE_ICONS: Record<ProjectStage, LucideIcon> = {
   SURVEY: Ruler,
   DESIGN: PencilRuler,
+  DESIGN_DELIVERED: FolderCheck,
   QUOTATION: FileText,
   CONTRACT: Handshake,
   PRODUCTION: Factory,
   INSTALLATION: Wrench,
+  ACCEPTANCE: ClipboardCheck,
   HANDOVER: KeyRound,
   CANCELLED: Ban,
 }
 
-// Các bước đang chạy cùng một sắc thái, phân biệt bằng icon; bàn giao là xong, hủy là xám
+// Các bước đang chạy cùng một sắc thái, phân biệt bằng icon; bàn giao (thiết kế hoặc thi công) là xong, hủy là xám
 const styleOf = (stage: ProjectStage): StatusStyle => ({
   label: PROJECT_STAGE_LABELS[stage],
-  tone: stage === 'HANDOVER' ? 'success' : stage === 'CANCELLED' ? 'muted' : 'info',
+  tone:
+    stage === 'HANDOVER' || stage === 'DESIGN_DELIVERED'
+      ? 'success'
+      : stage === 'CANCELLED'
+        ? 'muted'
+        : 'info',
   icon: PROJECT_STAGE_ICONS[stage],
 })
 

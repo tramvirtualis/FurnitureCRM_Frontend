@@ -13,9 +13,12 @@ import { Input } from '@/components/ui/input'
 import { useCurrentUser } from '@/features/auth'
 import {
   canManageProjects,
+  HandoverDialog,
   nextStage,
   PROJECT_STAGE_LABELS,
   PROJECT_STAGES,
+  PROJECT_TYPE_LABELS,
+  PROJECT_TYPES,
   ProjectBoard,
   ProjectFormDialog,
   ProjectTable,
@@ -25,6 +28,7 @@ import {
   useProjects,
   type ProjectStage,
   type ProjectSummary,
+  type ProjectType,
 } from '@/features/projects'
 import { StoreFilter } from '@/features/stores'
 import { useSearchInput, useUrlFilters } from '@/hooks/useUrlFilters'
@@ -35,6 +39,7 @@ const STAGE_OPTIONS = PROJECT_STAGES.map((value) => ({
   value,
   label: PROJECT_STAGE_LABELS[value],
 }))
+const TYPE_OPTIONS = PROJECT_TYPES.map((value) => ({ value, label: PROJECT_TYPE_LABELS[value] }))
 
 // Ai cũng vào được; backend chỉ trả dự án trong phạm vi (DESIGNER: dự án được giao)
 export default function ProjectsPage() {
@@ -45,6 +50,7 @@ export default function ProjectsPage() {
   const listView = filters.get('view') === 'list'
   // Lọc chi nhánh dùng chung cho cả bảng và danh sách
   const storeId = filters.get('storeId') ? Number(filters.get('storeId')) : undefined
+  const type = PROJECT_TYPES.find((t) => t === filters.get('type'))
   const [creating, setCreating] = useState(false)
 
   const setView = (view: 'list' | undefined) => filters.update({ view })
@@ -92,7 +98,11 @@ export default function ProjectsPage() {
         }
       />
 
-      {listView ? <ProjectList storeId={storeId} /> : <BoardView storeId={storeId} />}
+      {listView ? (
+        <ProjectList storeId={storeId} type={type} />
+      ) : (
+        <BoardView storeId={storeId} type={type ?? 'DESIGN_AND_BUILD'} />
+      )}
 
       <ProjectFormDialog
         open={creating}
@@ -103,14 +113,44 @@ export default function ProjectsPage() {
   )
 }
 
-// Kéo thẻ sang cột liền sau là chuyển ngay; kéo lùi về cột trước thì hỏi lý do
-function BoardView({ storeId }: { storeId?: number }) {
-  const { data, isPending, isError, refetch } = useProjectBoard(storeId)
+// Mỗi loại dự án một bảng vì các cột (giai đoạn) khác nhau
+function BoardTypeTabs({ type }: { type: ProjectType }) {
+  const filters = useUrlFilters()
+  return (
+    <div className="flex w-fit rounded-md border p-0.5" role="group" aria-label="Loại dự án">
+      {PROJECT_TYPES.map((value) => (
+        <Button
+          key={value}
+          variant={value === type ? 'secondary' : 'ghost'}
+          size="sm"
+          aria-pressed={value === type}
+          onClick={() => filters.update({ type: value === 'DESIGN_AND_BUILD' ? undefined : value })}
+        >
+          {PROJECT_TYPE_LABELS[value]}
+        </Button>
+      ))}
+    </div>
+  )
+}
+
+// Kéo thẻ sang cột liền sau là chuyển ngay (bàn giao thì hỏi hạn bảo hành); kéo lùi về cột trước thì hỏi lý do
+function BoardView({ storeId, type }: { storeId?: number; type: ProjectType }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <BoardTypeTabs type={type} />
+      <BoardContent storeId={storeId} type={type} />
+    </div>
+  )
+}
+
+function BoardContent({ storeId, type }: { storeId?: number; type: ProjectType }) {
+  const { data, isPending, isError, refetch } = useProjectBoard(type, storeId)
   const change = useChangeProjectStage()
   const [goingBack, setGoingBack] = useState<{
     project: ProjectSummary
     target: ProjectStage
   } | null>(null)
+  const [handingOver, setHandingOver] = useState<ProjectSummary | null>(null)
   const error = change.isError
     ? (getProblemDetail(change.error)?.detail ?? 'Không chuyển được giai đoạn.')
     : null
@@ -126,8 +166,12 @@ function BoardView({ storeId }: { storeId?: number }) {
       <Card>
         <CardContent>
           <EmptyState
-            title={storeId ? 'Chi nhánh này chưa có dự án nào' : 'Chưa có dự án nào'}
-            description="Tạo dự án khi khách cần làm nội thất trọn gói."
+            title={
+              storeId
+                ? 'Chi nhánh này chưa có dự án loại này'
+                : `Chưa có dự án ${PROJECT_TYPE_LABELS[type].toLowerCase()}`
+            }
+            description="Tạo dự án khi khách cần làm nội thất."
           />
         </CardContent>
       </Card>
@@ -136,10 +180,12 @@ function BoardView({ storeId }: { storeId?: number }) {
 
   const move = (project: ProjectSummary, target: ProjectStage) => {
     change.reset()
-    if (target === nextStage(project.stage)) {
-      change.mutate({ id: project.id, stage: target })
-    } else {
+    if (target !== nextStage(project.stage, data.type)) {
       setGoingBack({ project, target })
+    } else if (target === 'HANDOVER') {
+      setHandingOver(project)
+    } else {
+      change.mutate({ id: project.id, stage: target })
     }
   }
 
@@ -159,12 +205,29 @@ function BoardView({ storeId }: { storeId?: number }) {
           </>
         )}
       </p>
-      {error && !goingBack && (
+      {error && !goingBack && !handingOver && (
         <p role="alert" className="text-destructive text-sm">
           {error}
         </p>
       )}
       <ProjectBoard board={data} onMove={move} />
+
+      <HandoverDialog
+        open={handingOver !== null}
+        onClose={() => {
+          setHandingOver(null)
+          change.reset()
+        }}
+        error={handingOver ? error : null}
+        pending={change.isPending}
+        onConfirm={(warrantyUntil) =>
+          handingOver &&
+          change.mutate(
+            { id: handingOver.id, stage: 'HANDOVER', warrantyUntil },
+            { onSuccess: () => setHandingOver(null) },
+          )
+        }
+      />
 
       <ReasonDialog
         open={goingBack !== null}
@@ -194,7 +257,7 @@ function BoardView({ storeId }: { storeId?: number }) {
   )
 }
 
-function ProjectList({ storeId }: { storeId?: number }) {
+function ProjectList({ storeId, type }: { storeId?: number; type?: ProjectType }) {
   const filters = useUrlFilters()
   const q = filters.get('q')
   const stage = PROJECT_STAGES.find((s) => s === filters.get('stage'))
@@ -202,11 +265,12 @@ function ProjectList({ storeId }: { storeId?: number }) {
   const query = useProjects({
     q: q || undefined,
     stage,
+    type,
     storeId,
     page: filters.page,
     size: PAGE_SIZE,
   })
-  const hasFilters = !!(q || stage || storeId)
+  const hasFilters = !!(q || stage || type || storeId)
 
   return (
     <Card>
@@ -231,6 +295,14 @@ function ProjectList({ storeId }: { storeId?: number }) {
             options={STAGE_OPTIONS}
             emptyLabel="Mọi giai đoạn"
           />
+          <OptionSelect
+            aria-label="Lọc theo loại dự án"
+            className="sm:w-52"
+            value={type ?? ''}
+            onChange={(value) => filters.update({ type: value || undefined })}
+            options={TYPE_OPTIONS}
+            emptyLabel="Mọi loại dự án"
+          />
         </div>
         <PagedList
           query={query}
@@ -247,7 +319,12 @@ function ProjectList({ storeId }: { storeId?: number }) {
                     size="sm"
                     onClick={() => {
                       search.reset()
-                      filters.update({ q: undefined, stage: undefined, storeId: undefined })
+                      filters.update({
+                        q: undefined,
+                        stage: undefined,
+                        type: undefined,
+                        storeId: undefined,
+                      })
                     }}
                   >
                     Xóa bộ lọc

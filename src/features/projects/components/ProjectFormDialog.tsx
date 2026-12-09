@@ -21,7 +21,9 @@ import { STORE_ERRORS, useStoreOptions, withCurrentStore } from '@/features/stor
 import { useDesignerOptions } from '@/features/users'
 import { applyServerErrors } from '@/lib/formErrors'
 import { formatVND } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { useCreateProject, useUpdateProject } from '../hooks'
+import { canChangeType, PROJECT_TYPE_LABELS } from '../labels'
 import {
   emptyProjectForm,
   projectFormSchema,
@@ -29,10 +31,17 @@ import {
   toProjectRequest,
   type ProjectFormValues,
 } from '../schemas'
-import type { Project } from '../types'
+import { PROJECT_TYPES, type Project, type ProjectType } from '../types'
+
+// Nói rõ mỗi loại đi qua những gì để người tạo chọn đúng
+const TYPE_HINTS: Record<ProjectType, string> = {
+  DESIGN_AND_BUILD: 'Thiết kế, báo giá, sản xuất, lắp đặt, nghiệm thu và bàn giao',
+  DESIGN_ONLY: 'Khách tự thi công; dự án xong khi bàn giao hồ sơ thiết kế',
+}
 
 const FIELDS = [
   'name',
+  'type',
   'customerId',
   'storeId',
   'designerId',
@@ -43,6 +52,10 @@ const FIELDS = [
 ] as const
 const ERRORS = {
   ...STORE_ERRORS,
+  TYPE_CHANGE_NOT_ALLOWED: {
+    field: 'type',
+    message: 'Chỉ đổi loại dự án khi còn ở giai đoạn khảo sát hoặc thiết kế.',
+  },
   INVALID_CUSTOMER: {
     field: 'customerId',
     message: 'Khách hàng không tồn tại hoặc không thuộc phạm vi của bạn.',
@@ -109,6 +122,7 @@ export default function ProjectFormDialog({
     defaultValues: defaults(),
   })
   const budget = parsePrice(useWatch({ control, name: 'budget' }))
+  const typeLocked = isEdit && !canChangeType(project.stage)
   const customerLabel = useWatch({ control, name: 'customerLabel' })
 
   // Mỗi lần mở lại thì nạp dữ liệu mới nhất, bỏ lỗi cũ
@@ -153,6 +167,52 @@ export default function ProjectFormDialog({
               {...register('name')}
             />
           </FormField>
+          <fieldset className="flex flex-col gap-2" disabled={typeLocked}>
+            <legend className="mb-2 text-sm font-medium">Loại dự án</legend>
+            <Controller
+              control={control}
+              name="type"
+              render={({ field }) => (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {PROJECT_TYPES.map((type) => (
+                    <label
+                      key={type}
+                      className={cn(
+                        'flex cursor-pointer gap-2.5 rounded-md border p-3 text-sm transition-colors',
+                        field.value === type ? 'border-primary bg-primary/5' : 'hover:bg-accent',
+                        typeLocked && 'cursor-not-allowed opacity-60',
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="project-type"
+                        value={type}
+                        checked={field.value === type}
+                        onChange={() => field.onChange(type)}
+                        className="accent-primary mt-0.5"
+                      />
+                      <span>
+                        <span className="block font-medium">{PROJECT_TYPE_LABELS[type]}</span>
+                        <span className="text-muted-foreground block text-xs">
+                          {TYPE_HINTS[type]}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            />
+            {typeLocked && (
+              <p className="text-muted-foreground text-xs">
+                Dự án đã qua giai đoạn thiết kế nên không đổi loại được.
+              </p>
+            )}
+            {errors.type && (
+              <p role="alert" className="text-destructive text-sm">
+                {errors.type.message}
+              </p>
+            )}
+          </fieldset>
           <FormField
             id="project-customer"
             label="Khách hàng"
